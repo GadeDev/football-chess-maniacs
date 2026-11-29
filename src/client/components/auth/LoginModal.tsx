@@ -5,7 +5,7 @@
 // ============================================================
 
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { login, loginWithGoogle, register } from '../../platform/authClient';
+import { login, loginWithGoogle, register, TOO_MANY_ATTEMPTS } from '../../platform/authClient';
 import { getGoogleClientId } from '../../platform/config';
 import { getLocale, t, type Locale } from '../../i18n';
 import { LEGAL_TERMS_APPLICABILITY_KEY } from '../LegalFooter';
@@ -163,7 +163,11 @@ export default function LoginModal({ reason, onClose, onSuccess }: LoginModalPro
       onSuccess();
     } else {
       console.warn('[LoginModal] Platform auth failed:', result.errorCode);
-      setError(t(mode === 'register' ? 'auth.register_failed' : 'auth.login_failed'));
+      if (result.errorCode === TOO_MANY_ATTEMPTS) {
+        setError(t('auth.too_many_attempts'));
+      } else {
+        setError(t(mode === 'register' ? 'auth.register_failed' : 'auth.login_failed'));
+      }
     }
   }, [email, password, passwordConfirm, mode, onSuccess]);
 

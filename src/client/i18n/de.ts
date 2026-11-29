@@ -43,6 +43,7 @@ const de: Dict = {
   'auth.google_failed': 'Google-Anmeldung fehlgeschlagen',
   'auth.google_unavailable': 'Google-Anmeldung konnte nicht geladen werden',
   'auth.register_failed': 'Registrierung fehlgeschlagen',
+  'auth.too_many_attempts': 'Zu viele Versuche. Bitte versuche es später erneut.',
   'auth.reason_prefix': 'Für {reason} ist eine Anmeldung erforderlich',
   'auth.logged_in_as': 'Angemeldet',
   'auth.logout': 'Abmelden',

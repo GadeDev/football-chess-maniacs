@@ -43,6 +43,7 @@ const pt: Dict = {
   'auth.google_failed': 'Falha ao entrar com Google',
   'auth.google_unavailable': 'Não foi possível carregar o login com Google',
   'auth.register_failed': 'Falha ao cadastrar',
+  'auth.too_many_attempts': 'O limite de tentativas foi atingido. Tente novamente mais tarde.',
   'auth.reason_prefix': 'É necessário fazer login para {reason}',
   'auth.logged_in_as': 'Conectado',
   'auth.logout': 'Sair',

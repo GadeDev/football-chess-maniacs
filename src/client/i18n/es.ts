@@ -43,6 +43,7 @@ const es: Dict = {
   'auth.google_failed': 'No se pudo iniciar sesión con Google',
   'auth.google_unavailable': 'No se pudo cargar el inicio de sesión con Google',
   'auth.register_failed': 'Error al registrarse',
+  'auth.too_many_attempts': 'Se alcanzó el límite de intentos. Inténtalo de nuevo más tarde.',
   'auth.reason_prefix': 'Se requiere iniciar sesión para {reason}',
   'auth.logged_in_as': 'Sesión iniciada',
   'auth.logout': 'Cerrar sesión',
