@@ -44,6 +44,7 @@ const zhCN: Dict = {
   'auth.google_failed': 'Google 登录失败',
   'auth.google_unavailable': '无法加载 Google 登录',
   'auth.register_failed': '注册失败',
+  'auth.too_many_attempts': '尝试次数已达上限，请稍后重试。',
   'auth.reason_prefix': '使用{reason}需要登录',
   'auth.logged_in_as': '已登录',
   'auth.logout': '退出登录',

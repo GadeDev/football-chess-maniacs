@@ -43,6 +43,7 @@ const en: Dict = {
   'auth.google_failed': 'Google sign-in failed',
   'auth.google_unavailable': 'Google sign-in could not be loaded',
   'auth.register_failed': 'Sign up failed',
+  'auth.too_many_attempts': 'Too many attempts. Please try again later.',
   'auth.reason_prefix': 'Login is required for {reason}',
   'auth.logged_in_as': 'Logged in',
   'auth.logout': 'Log Out',

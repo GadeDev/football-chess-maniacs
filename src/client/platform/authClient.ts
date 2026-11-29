@@ -31,6 +31,19 @@ function getApiErrorCode(data: unknown, status: number): string {
   return raw && /^[A-Z0-9_]+$/.test(raw) ? raw : `HTTP_${status}`;
 }
 
+/** Platform の回数の上限（ログイン・登録）に当たったときの理由の名前 */
+export const TOO_MANY_ATTEMPTS = 'TOO_MANY_ATTEMPTS';
+
+/**
+ * ログイン・登録の失敗の理由を決める。
+ * HTTP 429 は中身によらず TOO_MANY_ATTEMPTS とする（中身が読めない・形がちがうときも同じ。
+ * UFポータルと同じ決め方。INSTRUCTION_20261129_63）。
+ */
+function getPasswordAuthErrorCode(data: unknown, status: number): string {
+  if (status === 429) return TOO_MANY_ATTEMPTS;
+  return getApiErrorCode(data, status);
+}
+
 // ── 認証状態の変更通知（React側はuseAuthフックがこれを購読する） ──
 type AuthChangeListener = (loggedIn: boolean) => void;
 const authChangeListeners: AuthChangeListener[] = [];
@@ -58,7 +71,7 @@ export async function login(email: string, password: string): Promise<AuthResult
       body: JSON.stringify({ email, password }),
     });
     const data = await res.json().catch(() => null) as TokenResponse | null;
-    if (!res.ok || !data) return { ok: false, errorCode: getApiErrorCode(data, res.status) };
+    if (!res.ok || !data) return { ok: false, errorCode: getPasswordAuthErrorCode(data, res.status) };
 
     saveTokens(data.access_token, data.refresh_token);
     notifyAuthChange(true);
@@ -78,7 +91,7 @@ export async function register(email: string, password: string): Promise<AuthRes
       body: JSON.stringify({ email, password, entry_game: PLATFORM_GAME_ID }),
     });
     const data = await res.json().catch(() => null) as TokenResponse | null;
-    if (!res.ok || !data) return { ok: false, errorCode: getApiErrorCode(data, res.status) };
+    if (!res.ok || !data) return { ok: false, errorCode: getPasswordAuthErrorCode(data, res.status) };
 
     saveTokens(data.access_token, data.refresh_token);
     notifyAuthChange(true);

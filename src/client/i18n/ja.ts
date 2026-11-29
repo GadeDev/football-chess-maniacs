@@ -44,6 +44,7 @@ const ja: Dict = {
   'auth.google_failed': 'Googleログインに失敗しました',
   'auth.google_unavailable': 'Googleログインを読み込めませんでした',
   'auth.register_failed': '登録に失敗しました',
+  'auth.too_many_attempts': '試行回数が上限に達しました。しばらくおいて再度お試しください。',
   'auth.reason_prefix': '{reason}にはログインが必要です',
   'auth.logged_in_as': 'ログイン中',
   'auth.logout': 'ログアウト',

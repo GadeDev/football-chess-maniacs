@@ -44,6 +44,7 @@ const ko: Dict = {
   'auth.google_failed': 'Google 로그인에 실패했습니다',
   'auth.google_unavailable': 'Google 로그인을 불러올 수 없습니다',
   'auth.register_failed': '가입에 실패했습니다',
+  'auth.too_many_attempts': '시도 횟수가 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.',
   'auth.reason_prefix': '{reason}에는 로그인이 필요합니다',
   'auth.logged_in_as': '로그인됨',
   'auth.logout': '로그아웃',
