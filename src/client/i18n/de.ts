@@ -606,7 +606,6 @@ const de: Dict = {
   'legal.privacy': 'Datenschutzerklärung',
   'legal.commerce_disclosure': 'Angaben nach dem Gesetz über bestimmte Handelsgeschäfte',
   'legal.contact': 'Kontakt',
-  'legal.operator': 'Betreiber: GADE Inc. (Universo Fútbol)',
 
   // ----- Spielfeld / kurze Anzeigen während des Spiels -----
   'board.alt': 'Football Chess-Spielfeld',

@@ -607,7 +607,6 @@ const ko: Dict = {
   'legal.privacy': '개인정보 처리방침',
   'legal.commerce_disclosure': '특정상거래법에 따른 표기',
   'legal.contact': '문의',
-  'legal.operator': '운영: 주식회사 게이드(Universo Fútbol)',
 
   // ----- 보드 / 대전 중 짧은 시스템 표시 -----
   'board.alt': 'Football Chess 보드',

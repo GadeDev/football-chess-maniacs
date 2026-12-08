@@ -606,7 +606,6 @@ const es: Dict = {
   'legal.privacy': 'Política de privacidad',
   'legal.commerce_disclosure': 'Información conforme a la Ley de Transacciones Comerciales Específicas',
   'legal.contact': 'Contacto',
-  'legal.operator': 'Operado por: Gade Inc. (Universo Fútbol)',
 
   // ----- Tablero / mensajes breves durante el partido -----
   'board.alt': 'Tablero de Football Chess',
