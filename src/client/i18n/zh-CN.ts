@@ -607,7 +607,6 @@ const zhCN: Dict = {
   'legal.privacy': '隐私政策',
   'legal.commerce_disclosure': '基于《特定商业交易法》的标示',
   'legal.contact': '联系我们',
-  'legal.operator': '运营方：Gade株式会社(Universo Fútbol)',
 
   // ----- 棋盘 / 对战中的简短系统提示 -----
   'board.alt': 'Football Chess 棋盘',

@@ -606,7 +606,6 @@ const en: Dict = {
   'legal.privacy': 'Privacy Policy',
   'legal.commerce_disclosure': 'Disclosure under the Specified Commercial Transactions Act',
   'legal.contact': 'Contact Us',
-  'legal.operator': 'Operated by: GADE Inc. (Universo Fútbol)',
 
   // ----- Board / short in-match labels -----
   'board.alt': 'Football Chess Board',

@@ -607,7 +607,6 @@ const ja: Dict = {
   'legal.privacy': 'プライバシーポリシー',
   'legal.commerce_disclosure': '特定商取引法に基づく表記',
   'legal.contact': 'お問い合わせ',
-  'legal.operator': '運営: 株式会社ゲイド(Universo Fútbol)',
 
   // ----- 盤面 / 対戦中の短いシステム表示 -----
   'board.alt': 'Football Chess Board',
