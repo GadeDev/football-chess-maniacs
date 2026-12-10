@@ -1,160 +1,24 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FCMS テスト版（FootballChess拡大版）</title>
-<style>
-  :root{ --gold:#d4af37; --gold2:#f5d76e; --bg:#101418; --panel:#1b2129; --line:#39424e; --txt:#eef1f4; --mut:#9fb0bd; --blue:#3d9bff; --red:#ff5a5a; --cyan:#39d5e8; --green:#51d88a; }
-  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body{ margin:0; background:var(--bg); color:var(--txt); font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif; }
-  #app{ max-width:520px; margin:0 auto; padding:8px 8px 40px; }
-  .brand{ text-align:center; font-weight:800; letter-spacing:.14em; font-size:13px; color:var(--mut); padding:4px 0 2px; }
-  .brand b{ color:var(--gold); font-size:17px; letter-spacing:.06em; }
-  #scorebar{ display:flex; justify-content:space-between; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:7px 10px; font-size:14px; margin-top:4px; }
-  #scorebar .score{ font-size:18px; font-weight:800; }
-  #scorebar .teamH{ color:var(--blue); font-weight:700; } #scorebar .teamA{ color:var(--red); font-weight:700; }
-  #ordersCount{ cursor:pointer; color:var(--gold2); font-weight:700; white-space:nowrap; }
-  #guide{ margin:8px 2px; font-size:14px; line-height:1.5; min-height:21px; color:#fff; }
-  #guide .sub{ color:var(--mut); font-size:12px; }
-  #boardWrap{ position:relative; }
-  svg#board{ width:100%; height:auto; display:block; background:#14532d; border-radius:12px; border:1px solid var(--line); }
-  #overlay{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; pointer-events:none; }
-  #overlay .big{ background:rgba(0,0,0,.55); border-radius:16px; padding:14px 26px; font-size:34px; font-weight:900; letter-spacing:.05em; text-align:center; }
-  #overlay .big small{ display:block; font-size:14px; font-weight:700; margin-top:2px; }
-  #caption{ min-height:22px; margin:6px 2px 0; font-size:14px; color:var(--gold2); }
-  #chip{ margin:6px 0 0; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:7px 10px; font-size:13px; min-height:36px; }
-  #chip .badge{ display:inline-block; border-radius:8px; padding:0 7px; margin-left:6px; font-size:11px; font-weight:700; color:#08131c; }
-  #actions{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
-  button{ font:inherit; border:1px solid var(--line); background:#242c36; color:var(--txt); border-radius:10px; padding:11px 10px; font-size:14px; font-weight:700; cursor:pointer; }
-  button:active{ transform:scale(.97); }
-  button.on{ border-color:var(--gold); color:var(--gold2); }
-  button:disabled{ opacity:.35; }
-  #actions button{ flex:1; }
-  #confirmRow{ display:flex; gap:8px; margin-top:8px; }
-  #confirmBtn{ flex:2; background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#241a00; border:none; font-size:16px; }
-  #undoBtn,#clearBtn{ flex:1; }
-  .piece{ cursor:pointer; }
-  .piece .disc{ stroke:#fff; stroke-width:1.6; }
-  .piece text{ pointer-events:none; }
-  .pulse{ animation:pl 1.5s ease-in-out infinite; transform-origin:center; transform-box:fill-box; }
-  @keyframes pl{ 0%,100%{ opacity:1 } 50%{ opacity:.45 } }
-  #flyBall{ transition:none; }
-  .pieceG{ transition:none; }
-  svg#board{ touch-action:none; }
-  .breatheRing{ transform-origin:center; transform-box:fill-box; animation:fcmsBreathe 1.5s ease-in-out infinite; }
-  @keyframes fcmsBreathe{ 0%,100%{ transform:scale(1); opacity:1; } 50%{ transform:scale(1.08); opacity:.85; } }
-  #camBtns{ display:flex; gap:6px; margin-top:6px; }
-  #camBtns button{ flex:1; padding:7px 4px; font-size:13px; }
-  #shootInfo{ display:none; margin-top:8px; background:var(--panel); border:1px solid var(--gold); border-radius:10px; padding:8px 12px; font-size:13px; line-height:1.7; }
-  #shootInfo .judge{ border-top:1px dashed var(--line); padding:4px 0; }
-  #shootInfo .ok{ color:var(--green); font-weight:700; } #shootInfo .ng{ color:var(--red); font-weight:700; } #shootInfo .bd{ color:var(--mut); font-size:12px; }
-  #ceremony{ position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; pointer-events:none; overflow:hidden; }
-  #ceremony .backdrop{ position:absolute; inset:0; background:rgba(0,0,0,.7); opacity:0; transition:opacity .25s ease-out; }
-  #ceremony.on .backdrop{ opacity:1; }
-  #ceremony .ctext{ position:relative; text-align:center; color:#fff; }
-  #ceremony .cmain{ font-size:40px; font-weight:900; letter-spacing:3px; text-shadow:0 2px 24px rgba(0,0,0,.8); }
-  #ceremony .csub{ font-size:16px; color:#94a3b8; margin-top:8px; font-weight:600; }
-  #ceremony .cscore{ font-size:28px; font-weight:700; letter-spacing:6px; margin-top:14px; color:#fff; }
-  #ceremony .flash{ position:absolute; inset:0; opacity:0; }
-  #ceremony .band{ position:absolute; left:-10%; right:-10%; top:38%; height:24%; transform:skewY(-6deg) scaleX(0); transform-origin:center; }
-  .confetti{ position:absolute; width:7px; height:11px; top:-20px; border-radius:1px; }
-  @keyframes cerCutIn{ 0%{ opacity:0; transform:translateX(-140px); } 100%{ opacity:1; transform:translateX(0); } }
-  @keyframes cerCutOut{ 0%{ opacity:1; transform:translateX(0); } 100%{ opacity:0; transform:translateX(120px); } }
-  @keyframes cerScaleIn{ 0%{ opacity:0; transform:scale(.5); } 25%{ opacity:1; transform:scale(1.08); } 40%{ transform:scale(1); } 100%{ opacity:1; transform:scale(1); } }
-  @keyframes cerShake{ 0%,100%{ transform:translateX(0); } 15%{ transform:translateX(-8px); } 30%{ transform:translateX(7px); } 45%{ transform:translateX(-5px); } 60%{ transform:translateX(4px); } 75%{ transform:translateX(-2px); } }
-  @keyframes cerFadeIn{ from{ opacity:0; } to{ opacity:1; } }
-  @keyframes gcBandIn{ 0%{ transform:skewY(-6deg) scaleX(0); } 100%{ transform:skewY(-6deg) scaleX(1); } }
-  @keyframes gcSlam{ 0%{ transform:scale(4) rotate(-7deg); opacity:0; } 55%{ transform:scale(.92) rotate(-4deg); opacity:1; } 75%{ transform:scale(1.06) rotate(-5deg); } 100%{ transform:scale(1) rotate(-5deg); opacity:1; } }
-  @keyframes gcFlash{ 0%{ opacity:0; } 8%{ opacity:.95; } 30%{ opacity:.5; } 100%{ opacity:0; } }
-  details{ margin-top:14px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
-  details summary{ cursor:pointer; font-weight:700; }
-  details .body{ font-size:13px; line-height:1.7; color:#d7dee5; }
-  #log{ font-size:12px; line-height:1.65; }
-  #log .judge{ border-top:1px dashed var(--line); padding:5px 0; }
-  #log .ok{ color:var(--green); font-weight:700; } #log .ng{ color:var(--red); font-weight:700; }
-  #log .bd{ color:var(--mut); }
-  #unorderedList{ display:none; margin-top:6px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px; }
-  #unorderedList button{ margin:3px; padding:7px 9px; font-size:12px; }
-  #matchbar{ display:flex; gap:8px; margin-top:12px; align-items:center; font-size:13px; flex-wrap:wrap; }
-  select{ font:inherit; background:#242c36; color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:8px; }
-  #result{ display:none; text-align:center; background:var(--panel); border:1px solid var(--gold); border-radius:12px; padding:16px; margin-top:10px; }
-  #result .big{ font-size:22px; font-weight:900; }
-</style>
-</head>
-<body>
-<div id="app">
-  <div class="brand">FOOTBALL CHESS <b>ManiacS</b> テスト版</div>
-  <div id="scorebar">
-    <span><span class="teamH">HOME</span> <span class="score" id="scoreText">0 - 0</span> <span class="teamA">AWAY</span></span>
-    <span id="clockText">前半 Turn 1</span>
-    <span id="ordersCount">指示 0/11</span>
-  </div>
-  <div id="mgrInfo" style="font-size:12px; color:var(--mut); padding:2px 2px 0;"></div>
-  <div id="unorderedList"></div>
-  <div id="guide"></div>
-  <div id="boardWrap">
-    <svg id="board" viewBox="0 0 379 672" aria-label="ピッチ"></svg>
-    <div id="overlay"><div class="big" id="overlayText"></div></div>
-  </div>
-  <div id="camBtns"><button id="camOut">－ 遠く</button><button id="camIn">＋ 寄る</button><button id="camAll">全体表示</button><button id="sndBtn">🔊 音 ON</button></div>
-  <div id="caption"></div>
-  <div id="shootInfo"></div>
-  <div id="chip">コマを選んでください</div>
-  <div id="actions"></div>
-  <div id="confirmRow">
-    <button id="undoBtn">↩ 戻す</button>
-    <button id="clearBtn">全取消</button>
-    <button id="confirmBtn">✓ ターン確定</button>
-  </div>
-  <div id="result"><div class="big" id="resultText"></div><div style="margin-top:8px"><button id="againBtn">もう一度 最初から</button></div></div>
-  <div id="ceremony"></div>
-  <div id="matchbar">
-    <span>試合の長さ 通常（前半15+AT／後半15+AT）</span>
-    <span>COMの時代 <select id="eraSel">
-      <option value="標準" selected>標準</option>
-      <option value="草創期">草創期</option>
-      <option value="戦間期">戦間期</option>
-      <option value="戦後黄金期">戦後黄金期</option>
-      <option value="テレビ・拡張期">テレビ・拡張期</option>
-      <option value="近代化期">近代化期</option>
-      <option value="グローバル期">グローバル期</option>
-      <option value="現代">現代</option>
-    </select></span>
-    <span>COMの監督 <select id="mgrSel">
-      <option value="random" selected>ランダム</option>
-      <option value="adapter">黒田 勘助（対策家）</option>
-      <option value="idealist">石原 一徹（頑固な理想家）</option>
-      <option value="reverse">浅井 深（裏読み型）</option>
-      <option value="central">堂本 力（中央攻略型）</option>
-      <option value="wide">羽田 翼（サイド展開型）</option>
-      <option value="cautious">守屋 実（慎重型）</option>
-    </select></span>
-    <button id="resetBtn">最初から</button>
-    <button id="replayBtn" disabled>▶ もう一度見る</button>
-  </div>
-  <details id="howto" open>
-    <summary>遊び方</summary>
-    <div class="body">
-      あなたは青（HOME）、相手（赤・AWAY）はCOMです。両チームが全11人へ同時に指示を出し、確定すると一斉に動きます。<br>
-      ① 自分のコマをタップすると、<b>行ける範囲が黄色く光ります</b>。光っているマスをタップすると移動の指示になります。敵の陣地（ZOC）に入ると止まるマスはオレンジの枠で出ます。<br>
-      ② ボールを持っているコマは、下のボタンで「⚽パス」「🏃ドリブル」を選びます。パスでは、青い輪の味方＝パス、シアンのマス＝スルーパス、ゴールの赤いマス＝シュートです。パスが通れば、受けた人から続けてパスを出せます。<br>
-      ③ シュートできる位置では「🥅シュート」にゴール確率（%）が出ます。<br>
-      ④ 全員に指示しなくても「✓ ターン確定」は押せます。指示のない選手はその場に残ります。<br>
-      判定はすべて確率です。有利な形を作ると成功率が上がります。ターンのあと、下の「判定ログ」で各判定の確率と内訳が見られます。<br>
-      ⑤ コマには1つずつ<b>特性（個性）</b>があります（例：FWは「フィニッシャー」でシュート成功率+5）。コマを選ぶと下に特性が出ます。相手のCOMも同じ特性を持ち、特性に合わせてパス先やシュートの判断を変えてきます。<br>
-      ⑥ 下の「COMの時代」を切り替えると、相手の戦い方が時代ごとに変わります（草創期はドリブル偏重、近代化期は組織守備、現代はハイプレスなど）。配置の違いは次のキックオフから出ます。<br>⑧ 下の「COMの監督」を切り替えると、相手監督の性格が変わります（対策家はやられた場所を締め、裏読み型は逆を警戒します）。同じ方面へパスを繰り返すと警戒が立ち、上の監督欄と判定ログに出ます。締めた分だけ別の場所が空くので、裏をかくのがコツです。<br>⑦ 盤面はドラッグで動かせ、「＋ 寄る／－ 遠く」ボタン・ホイール・ピンチで拡大縮小できます。狭い画面では選んだコマへ自動で寄ります。音は「🔊 音」ボタンで切り替えます。
-    </div>
-  </details>
-  <details>
-    <summary>判定ログ</summary>
-    <div id="log">まだありません</div>
-  </details>
-</div>
-
-
-
-
-<script src="/assets/index-intent7.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#1a1a2e" />
+    <title>Football Chess ManiacS</title>
+    <link rel="manifest" href="/manifest.json" />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root {
+        width: 100%; height: 100%;
+        overflow: hidden;
+        background: #1a1a2e;
+        color: #eee;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
 </html>
