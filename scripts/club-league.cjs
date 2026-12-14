@@ -32,7 +32,7 @@ const run=new Function('Math','index','retreat',part('/*ENGINE-START*/','/*ENGIN
      order.target=stepToward(p,{col:base.col,row:side==='home'?row:33-row},S.board.pieces,false)||{col:p.col,row:p.row}
    }
  }
- `+part('const startPieces = S.board.pieces.map(clonePiece);',"S.phase = 'replay';")+`
+ `+part('const startPieces = S.board.pieces.map(clonePiece);','pendingTurn={startPieces,')+`
  const seq=[...homeOrders,...awayOrders].filter(o=>['pass','throughPass'].includes(o.type))
  const completed=result.events.filter(e=>e.type==='PASS_DELIVERED')
  if(seq.length>=2){
