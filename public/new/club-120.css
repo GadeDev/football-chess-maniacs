@@ -284,3 +284,10 @@ nav button,nav button:hover,nav button:focus-visible{font-size:18px;color:#ffe6b
 #pickRoute{font-size:14px;color:#f7de9c;margin-top:7px}
 #pickInfo{width:100%}
 #app.choosing #players{color:#ffedbf;border-color:#d3ae65}
+
+#home nav #resume{position:absolute;top:104%;left:0;width:100%;min-height:44px;font-size:clamp(13px,1.25vw,19px);color:#14271f;background:linear-gradient(#f8e5bc,#d3b170);border:1px solid #ffe7ad;font-weight:bold;padding:8px;line-height:1.4}
+#saveError{position:fixed;bottom:8px;inset-inline:5%;background:#521e16;color:white;padding:10px;z-index:90}
+@media(max-width:760px),(max-height:540px) and (orientation:landscape){
+ #home nav #resume{position:static;font-size:15px;grid-row:1}
+ #app .brand button,#pauseHalf{min-height:44px}
+}

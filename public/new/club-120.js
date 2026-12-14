@@ -2229,6 +2229,10 @@ function cancelOpsFor(id){
 }
 // ---------- 画面の部品 ----------
 function renderChrome(){
+  const leave=document.querySelector('[data-handler="8"]');
+  leave.textContent=liveClub&&S.phase!=='ended'?'中断してタイトルへ':'‹ タイトル';
+  leave.disabled=liveClub&&S.phase==='ceremony';
+  if(liveClub&&S.phase==='ended')endSave();
   $('app').dataset.phase=S.phase;
   $('app').classList.toggle('spectating',watching);
   $('app').classList.toggle('choosing',!!S.mode);
@@ -2259,7 +2263,7 @@ function renderChrome(){
   $('confirmBtn').disabled = S.phase !== 'input';
   $('confirmBtn').textContent=watching?'次の手を見る':'指示確定';
   $('resetBtn').disabled=S.phase!=='input'&&S.phase!=='ended';
-  if(S.phase==='input') startClock();
+  if(S.phase==='input'){startClock();saveClub()}
   $('undoBtn').disabled = S.phase !== 'input' || !S.ops.length;
   $('clearBtn').disabled = S.phase !== 'input' || !S.ops.length;
   $('replayBtn').disabled = S.phase !== 'input' || !S.lastReplay || S.replayDirty;
@@ -2582,13 +2586,19 @@ async function onConfirm(){
     pk = resolvePK(result.events, pkFoul);
     if(pk && pk.outcome==='goal'){ goalTeam = pk.team; if(pk.team==='home') S.scoreH++; else S.scoreA++; }
   }
+  pendingTurn={startPieces,startFreeHex,result,pk,goalTeam};
+  await replayCommitted(pendingTurn);
+}
+async function replayCommitted({startPieces,startFreeHex,result,pk,goalTeam}){
   S.phase = 'replay'; S.selectedId = null; S.mode = null;
+  saveClub();
   renderChrome(); drawHighlights();
   await playReplay(startPieces, startFreeHex, result, { pk });
   if(result.comNotices && result.comNotices.length){
     $('log').innerHTML = result.comNotices.map(n => '<div class="judge"><b>監督</b> ' + n + '</div>').join('') + $('log').innerHTML;
   }
   updateMgrInfo();
+  pendingTurn=null;
   S.lastReplay = { startPieces, startFreeHex, result, pk };
   S.replayDirty = false;
   if(goalTeam && S.turn<S.totalTurns && S.turn!==S.half1Turns) S.board = freshBoard(opp(goalTeam));
@@ -2611,16 +2621,21 @@ async function onConfirm(){
     $('result').style.display = 'block';
     return;
   }
+  await advanceClub(finishedTurn,goalTeam);
+}
+async function advanceClub(finishedTurn,goalTeam,intervalSave){
   let ceremonyAfter = null;
   if(finishedTurn === S.half1Turns){
     const ko = S.firstKickoff === 'home' ? 'away' : 'home';
-    if(!watching){S.phase='interval';renderChrome();await halfTime(ko)}
+    if(!watching){S.phase='interval';renderChrome();await halfTime(ko,intervalSave)}
     S.board = freshBoard(ko);
     ceremonyAfter = 'secondhalf';
   } else if(goalTeam){
     ceremonyAfter = 'kickoff';
   }
-  resetInput(); S.phase = ceremonyAfter?'ceremony':'input'; renderAll();
+  resetInput(); S.phase='input';
+  if(ceremonyAfter){saveClub();S.phase='ceremony'}
+  renderAll();
   if(ceremonyAfter){
     S.phase = 'ceremony'; renderChrome();
     if(ceremonyAfter === 'secondhalf'){
@@ -2650,6 +2665,8 @@ function updateMgrInfo(){
   box.textContent = t;
 }
 function initMatch(){
+  liveClub=true;pendingTurn=null;halfState=null;
+  $('review').hidden=true;$('replayBtn').hidden=false;
   resetTimer();
   S = newMatchState();
   const mv = $('mgrSel') ? $('mgrSel').value : 'random';
@@ -2663,7 +2680,7 @@ function initMatch(){
   $('holding').textContent=''; $('story').textContent=''; $('caption').textContent = '';
   $('shootInfo').style.display = 'none';
   camReset(false);
-  S.phase = 'ceremony';
+  S.phase = 'input';saveClub();S.phase = 'ceremony';
   renderAll();
   SND.play('whistle_start');
   SND.startAmbience();
@@ -2706,7 +2723,7 @@ $('sndBtn').addEventListener('click', ev => {
 $('replayBtn').addEventListener('click', async () => {
   if(!S.lastReplay || S.phase !== 'input'||!pauseClock()) return;
   const { startPieces, startFreeHex, result, pk } = S.lastReplay;
-  S.phase = 'replay'; renderChrome();
+  saveClub();S.phase = 'replay'; renderChrome();
   await playReplay(startPieces, startFreeHex, result, { pk });
   S.phase = 'input'; renderAll();
 });
@@ -2720,7 +2737,7 @@ try{book=new Map(JSON.parse(localStorage.fcmsClubFormations||'[]'));const h=JSON
 function syncShape(){shapes[$('kick').value]=draft}
 $('kick').onchange=()=>{draft=shapes[$('kick').value];steps=[];drawDraft()};
 function editShape(){show('editor');drawDraft()}
-function drawDraft(){syncShape();$('notice').textContent='';
+function drawDraft(){syncShape();if(halfState)saveClub();$('notice').textContent='';
  const field=$('field');field.replaceChildren();
  for(let c=0;c<22;c++)for(let r=0;r<17;r++){
  const cell=el('polygon',{points:hexPoints(c,r),stroke:'#baae844d','stroke-width':.6,fill:hexDistance(draft[pick],{col:c,row:r})===1?'#396447':'#103d32'},field);
@@ -2779,8 +2796,14 @@ for(const id of castOrder){
   b.onclick=()=>{$('opponent').value=id;$('opponent').onchange()};
   $('cards').append(b);
 }
-$('start').onclick=()=>{syncShape();activeShape=structuredClone(shapes);$('mgrSel').value=$('opponent').value;show('app');initMatch()};
-function backHome(){if(confirm('対局を終了してタイトルへ戻りますか？'))location.reload()}
+$('start').onclick=()=>{if(hasSave()&&!confirm('新しい対局を始めると、中断中の1局を上書きします。始めますか？'))return;syncShape();activeShape=structuredClone(shapes);$('mgrSel').value=$('opponent').value;show('app');initMatch()};
+function backHome(){
+  if(!liveClub){location.reload();return}
+  if(!confirm('このブラウザに1局保存して中断しますか？ タイトルの「続きから」で再開できます。中断中は時計も止まります。'))return;
+  if(!saveClub()){alert('保存できなかったため対局を続けます。');return}
+  liveClub=false;autoPlay=false;since=null;location.reload();
+}
+$('pauseHalf').onclick=backHome;
 
 
 document.querySelector('[data-handler="0"]').onclick=()=>{show('rivals')};
@@ -2813,13 +2836,16 @@ function resetTimer(){
  clockEnabled=!watching&&$('timed').checked;remaining=3600000;since=null;turnNo=0;
  $('matchMode').textContent=watching?'NPC対局　観戦中':clockEnabled?'持ち時間 60:00':'時間制限なし';
 }
+function displayClock(dt=0){
+ $('matchMode').textContent=(overtime?'秒読み ':('持ち時間 '+clockTextFor(Math.max(0,remaining-dt))+'　この手 '))+clockTextFor(Math.max(0,limit-dt));
+}
 function startClock(){
- if(!clockEnabled||since!==null)return;
+ if(!clockEnabled||since!==null||document.hidden)return;
  if(turnNo!==S.turn){
    turnNo=S.turn;overtime=remaining<=0;
    limit=overtime?30000:Math.min(90000,remaining);
  }
- since=performance.now();
+ since=performance.now();displayClock();
 }
 function settleClock(){
  if(!clockEnabled||since===null)return true;
@@ -2842,23 +2868,24 @@ setInterval(()=>{
  if(watching&&autoPlay&&!document.hidden){onConfirm();return}
  if(!clockEnabled||since===null)return;
  const dt=performance.now()-since;
- $('matchMode').textContent=(overtime?'秒読み ':('持ち時間 '+clockTextFor(Math.max(0,remaining-dt))+'　この手 '))+clockTextFor(Math.max(0,limit-dt));
+ displayClock(dt);
  if(dt>=limit)onConfirm();
 },200);
 
-function halfTime(ko){
+function halfTime(ko,saved){
  return new Promise(resolve=>{
-   const deadline=performance.now()+180000;
+   halfState={left:saved?.left??180000,since:document.hidden?null:performance.now()};
    const editor=$('editor');
    const finish=$('finishHalf');
    editor.classList.add('interval');
-   shapes=structuredClone(activeShape);
-   $('kick').value=ko;
+   shapes=structuredClone(saved?.shapes||activeShape);
+   $('kick').value=saved?.kick||ko;
    $('kick').onchange();
    editShape();
    function close(apply){
      clearInterval(id);
-     if(apply&&performance.now()<deadline)activeShape=structuredClone(shapes);
+     if(apply&&halfLeftMs()>0)activeShape=structuredClone(shapes);
+     halfState=null;
      shapes=structuredClone(activeShape);
      draft=shapes[ko];steps=[];
      editor.classList.remove('interval');
@@ -2866,7 +2893,7 @@ function halfTime(ko){
      show('app');resolve();
    }
    function update(){
-     const left=deadline-performance.now();
+     const left=halfLeftMs();
      if(left<=0){close(false);return}
      $('halfLeft').textContent='ハーフタイム　'+S.scoreH+' − '+S.scoreA+'　残り '+clockTextFor(left)+'　時間切れは変更前の布陣で再開';
    }
@@ -3076,3 +3103,140 @@ $('board').addEventListener('click',()=>{$('unorderedList').style.display='none'
 phone.addEventListener('change',layoutClub);
 window.addEventListener('resize',()=>requestAnimationFrame(anchorActions));
 layoutClub();
+
+// One local, unranked club match. Store instructions, never the derived Maps.
+// An adjudicated turn is persisted before its first animation frame.
+const resumeKey='fcmsClubResumeV1';
+let liveClub=false,pendingTurn=null,halfState=null,lastSnapshot=null;
+const halfLeftMs=()=>Math.max(0,halfState.left-(halfState.since===null?0:performance.now()-halfState.since));
+function hasSave(){
+  try{return !!localStorage.getItem(resumeKey)}catch{return false}
+}
+function savedClub(){
+  const raw=localStorage.getItem(resumeKey);
+  if(!raw)return null;
+  const data=JSON.parse(raw,(key,v)=>{
+    if(key==='__proto__'||key==='constructor'||key==='prototype'||(typeof v==='string'&&v.includes('<')))throw Error('invalid data');
+    return v;
+  });
+  const m=data.match;
+  if(data.version!==1||!Number.isInteger(m.turn)||m.turn<1||m.turn>120||
+    !Array.isArray(m.ops)||m.board.pieces.length!==22||!MANAGER_IDS.includes(data.com.managers.away)||
+    !['input','interval','replay'].includes(m.phase)||!!data.pending!==(m.phase==='replay')||
+    !!data.interval!==(m.phase==='interval'))throw Error('invalid match');
+  return data;
+}
+function refreshResume(){
+  const b=$('resume');
+  try{
+    const save=savedClub();b.hidden=!save;
+    if(!save)return;
+    const m=save.match;
+    const phase=save.interval?'ハーフタイム':(m.turn<=60?'前半 ':'後半 ')+((m.turn-1)%60+1)+'手目';
+    b.textContent=(save.watching?'観戦の続き':'続きから')+'　'+phase+'　'+m.scoreH+' − '+m.scoreA;
+  }catch{b.hidden=!hasSave();b.textContent='中断データを読み込めません'}
+}
+function saveClub(){
+  if(!liveClub||!S||S.phase==='ended')return false;
+  if(S.phase==='ceremony'||(S.phase==='replay'&&!pendingTurn))return !!lastSnapshot&&$('saveError').hidden;
+  try{
+    const elapsed=since===null?0:Math.max(0,Math.min(limit,performance.now()-since));
+    const {orders,locked,ballSeq,lastReplay,...match}=S;
+    const snapshot=JSON.stringify({
+      version:1,match,activeShape,watching,clockEnabled,turnNo,overtime,
+      remaining:Math.max(0,remaining-elapsed),limit:Math.max(0,limit-elapsed),
+      com:COM_STATE,plans:PLAN_STATE,planMatch:PLAN_MATCH,intents:INTENT_STATE,
+      era:CURRENT_ERA,pace:$('pace').value,archiveId,
+      pending:pendingTurn,previous:pendingTurn?null:lastReplay,
+      interval:halfState?{left:halfLeftMs(),shapes,kick:$('kick').value}:null
+    });
+    if(lastSnapshot!==null&&localStorage.getItem(resumeKey)!==lastSnapshot)throw Error('stale tab');
+    localStorage.setItem(resumeKey,snapshot);
+    lastSnapshot=snapshot;$('saveError').hidden=true;
+    return true;
+  }catch{$('saveError').hidden=false;return false}
+}
+function endSave(){
+  liveClub=false;
+  try{if(lastSnapshot!==null&&localStorage.getItem(resumeKey)===lastSnapshot)localStorage.removeItem(resumeKey)}catch{}
+  lastSnapshot=null;
+}
+async function resumeClub(){
+  let d;
+  try{d=savedClub()}catch{}
+  if(!d){alert('この中断データは再開できません。');return}
+  lastSnapshot=localStorage.getItem(resumeKey);
+  $('resume').disabled=true;
+  const managers=d.com.managers;
+  $('side').value=managers.home||'';$('side').onchange();
+  $('opponent').value=$('mgrSel').value=managers.away;
+  $('timed').checked=d.clockEnabled;
+  $('eraSel').value=d.era;setEra(d.era);
+  $('pace').value=d.pace;
+  resetTimer();
+  remaining=d.remaining;limit=d.limit;turnNo=d.turnNo;overtime=d.overtime;
+  if(clockEnabled)displayClock();
+  startComMatch(managers.home,managers.away);
+  Object.assign(COM_STATE,d.com);Object.assign(PLAN_MATCH,d.planMatch);
+  PLAN_STATE=d.plans;INTENT_STATE=d.intents;
+  activeShape=d.activeShape;shapes=structuredClone(activeShape);draft=shapes[$('kick').value];
+  S={...d.match,lastReplay:d.previous};
+  if(S.turn>1){
+    const history=JSON.parse(localStorage.getItem('fcmsClubHistory')||'null');
+    archiveId=d.archiveId;archivePlayers={...managers};
+    records=history?.id===archiveId?history.records.slice(0,S.turn-1):[];
+  }
+  liveClub=true;pendingTurn=d.pending;
+  $('review').hidden=true;$('replayBtn').hidden=false;$('result').style.display='none';
+  show('app');showDuel($('duel'),managers);updateMgrInfo();
+  buildBoard();rebuildInput();camReset(false);
+  $('story').replaceChildren();
+  for(const text of (d.previous?.result.summary||'').split('　／　').filter(Boolean)){
+    const row=document.createElement('span');row.textContent=text;
+    if(/未実行|ずれた|カット|オフサイド|受け手なし/.test(text))row.className='interrupted';
+    $('story').append(row);
+  }
+  $('holding').textContent=d.previous?.result.brief||'';
+  $('caption').textContent='';$('log').textContent=d.previous?.result.summary||'まだありません';
+  if(pendingTurn){await replayCommitted(pendingTurn);return}
+  if(d.interval){await advanceClub(S.half1Turns,null,d.interval);return}
+  renderAll();
+  if(S.selectedId)maybeFocus(S.selectedId);
+}
+$('resume').onclick=resumeClub;
+function suspendClub(){
+  if(!liveClub)return;
+  if(halfState){halfState.left=halfLeftMs();halfState.since=null}
+  if(S.phase==='input'&&!settleClock())return;
+  saveClub();
+}
+function returnClub(){
+  if(!liveClub){refreshResume();return}
+  try{
+    if(lastSnapshot!==null&&localStorage.getItem(resumeKey)!==lastSnapshot){
+      liveClub=false;location.reload();return;
+    }
+  }catch{}
+  if(halfState&&halfState.since===null)halfState.since=performance.now();
+  if(S.phase==='input')startClock();
+}
+document.addEventListener('visibilitychange',()=>document.hidden?suspendClub():returnClub());
+window.addEventListener('pagehide',suspendClub);
+window.addEventListener('pageshow',returnClub);
+window.addEventListener('storage',e=>{
+  if(e.key!==resumeKey)return;
+  if(!liveClub){refreshResume();return}
+  try{
+    if(lastSnapshot!==null&&localStorage.getItem(resumeKey)!==lastSnapshot){
+      liveClub=false;location.reload();return;
+    }
+  }catch{}
+  if(e.newValue===lastSnapshot)return;
+  liveClub=false;since=null;autoPlay=false;
+  alert('別のタブで対局が更新されたため、タイトルへ戻ります。');
+  location.reload();
+});
+setInterval(()=>{
+ if(liveClub&&!document.hidden&&(halfState||(clockEnabled&&S.phase==='input')))saveClub();
+},5000);
+refreshResume();
