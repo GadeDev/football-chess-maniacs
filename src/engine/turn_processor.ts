@@ -184,7 +184,7 @@ export function processTurn(
   const delayResult = applyBattleDelay(finalPieces, board.possessionDelay ?? null, turnStartHolderTeam);
   allEvents.push(...delayResult.events);
 
-  const passiveResult = detectPassiveTactics(finalPieces, freeBallHex, context);
+  const passiveResult = detectPassiveTactics(finalPieces, freeBallHex, context, followRoute ? board.passiveStreak ?? {home:0,away:0} : undefined);
   allEvents.push(...passiveResult.events);
 
   // ──────────────────────────────────────────────────────────
@@ -198,6 +198,7 @@ export function processTurn(
     freeBallLastTouchedPieceId,
     freeBallSource,
     possessionDelay: delayResult.possessionDelay,
+    ...(followRoute ? {passiveStreak: passiveResult.streak} : {}),
     passiveTacticsTeams: passiveResult.passiveTacticsTeams,
     bench: benchAfter,
   };
@@ -468,7 +469,9 @@ function detectPassiveTactics(
   pieces: Piece[],
   freeBallHex: HexCoord | null,
   context: BoardContext,
-): { passiveTacticsTeams: Team[]; events: GameEvent[] } {
+  previous?: Record<Team, number>,
+) {
+  const streak = {home:0, away:0};
   const events: GameEvent[] = [];
   const teams: Team[] = [];
   const holder = pieces.find(p => p.hasBall) ?? null;
@@ -480,6 +483,7 @@ function detectPassiveTactics(
     const pieceCount = pieces.filter(p => p.team === team && isPassiveArea(team, p.coord, context)).length;
     if (pieceCount < PASSIVE_TACTICS_THRESHOLD) continue;
 
+    if (previous && (!ballCoord || (streak[team] = previous[team]+1) < 3)) continue;
     teams.push(team);
     events.push({
       type: 'PASSIVE_TACTICS',
@@ -489,7 +493,7 @@ function detectPassiveTactics(
     } as PassiveTacticsEvent);
   }
 
-  return { passiveTacticsTeams: teams, events };
+  return { passiveTacticsTeams: teams, events, streak };
 }
 
 // ============================================================

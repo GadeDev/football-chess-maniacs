@@ -180,6 +180,20 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
   const showOverlayRef = useRef<((text: string, opts?: { subText?: string; duration?: number; color?: string; fontSize?: number; glow?: boolean }) => void) | null>(null);
   const [clock,setClock]=useState<{turn:number;start:number;duration:number;bank:number;locked:boolean}>();
   const [outcome,setOutcome]=useState<{reason:'timeout'|'disconnect';forfeit:Team}>();
+  const replayGeneration = useRef(0);
+  const draftKey = matchId && !isCom && !isServerCom
+    ? 'fcms:orders:'+matchId+':'+(propMyTeam ?? 'home') : '';
+  useEffect(()=>{
+    if (!draftKey || !clock || clock.turn!==state.turn || state.matchId!==matchId) return;
+    try {
+      if (clock.locked || state.status==='finished') sessionStorage.removeItem(draftKey);
+      else if (state.status==='playing') {
+        const planned=[...state.orders.values()];
+        const orders=state.passes?.length ? [...state.passes,...planned.filter(o=>o.action!=='pass')] : planned;
+        sessionStorage.setItem(draftKey,JSON.stringify({turn:state.turn,orders}));
+      }
+    } catch { /* Storage may be unavailable in private browsing. */ }
+  },[clock,draftKey,matchId,state.matchId,state.turn,state.orders,state.passes,state.status]);
   const handleOnlineMessage = useCallback((msg: unknown) => {
     const data = msg as WsMessage;
     switch (data.type) {
@@ -188,6 +202,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
         if(data.locked) dispatch({type:'SET_STATUS',status:'waiting_opponent'});
         break;
       case 'TURN_RESULT': {
+        const generation=++replayGeneration.current;
         seqRetryRef.current = false; // ターンが進んだらsequence再送ガードをリセット
         // リプレイ録画: サーバーのturnは次ターンに進んだ値なので、解決済みターン = turn - 1。
         // リロード再接続時はそれ以前のターンが欠落する（既知の制限）
@@ -202,6 +217,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
         // リプレイアニメーション（ローカル命令適用）→ 2.5秒後にサーバー状態を反映
         dispatch({ type: 'RESOLVE_TURN' });
         setTimeout(() => {
+          if (generation!==replayGeneration.current) return;
           dispatch({
             type: 'APPLY_TURN_RESULT',
             board: data.board,
@@ -217,6 +233,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
       }
 
       case 'INPUT_ACCEPTED':
+        setClock(c=>c?.turn===data.turn ? {...c,locked:true} : c);
         dispatch({ type: 'SET_STATUS', status: 'waiting_opponent' });
         break;
 
@@ -255,6 +272,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
         break;
 
       case 'HALFTIME': {
+        const generation=replayGeneration.current;
         // サーバー権威のハーフタイム通知（後半キックオフの盤面リセットを同梱）。
         // TURN_RESULTの反映（REPLAY_DURATION遅延）の後に適用されるよう同じ遅延+マージンで処理。
         // オンラインではサーバーがターンタイマーを止めないため、交代パネル等の
@@ -263,6 +281,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
           board: { pieces: PieceData[] }; turn: number; scoreHome: number; scoreAway: number;
         };
         setTimeout(() => {
+          if (generation!==replayGeneration.current) return;
           showOverlayRef.current?.(t('ceremony.half_time'), {
             subText: `${ht.scoreHome} - ${ht.scoreAway}`,
             duration: 2000, color: '#FFD700', fontSize: 48,
@@ -285,6 +304,9 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
         break;
 
       case 'RECONNECT':
+        replayGeneration.current++;
+        if(data.nextSequence!==undefined) sequenceRef.current=data.nextSequence;
+        seqRetryRef.current=false;
         dispatch({
           type: 'SET_BOARD',
           board: data.state.board,
@@ -293,6 +315,21 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
           scoreAway: data.state.scoreAway,
         });
         dispatch({ type: 'SET_STATUS', status: 'playing' });
+        if(draftKey && !data.locked) {
+          try {
+            const draft=JSON.parse(sessionStorage.getItem(draftKey) || 'null');
+            if(draft?.turn===data.state.turn && Array.isArray(draft.orders)){
+              for(const order of draft.orders as OrderData[]){
+                if(!data.state.board.pieces.some(p=>p.id===order.pieceId && p.team===(propMyTeam??'home')))continue;
+                if(order.action==='pass' && order.targetPieceId)
+                  dispatch({type:'PASS_BALL',fromPieceId:order.pieceId,toPieceId:order.targetPieceId});
+                else if(order.action==='throughPass' && order.targetHex)
+                  dispatch({type:'THROUGH_PASS',fromPieceId:order.pieceId,targetHex:order.targetHex});
+                else dispatch({type:'ADD_ORDER',order});
+              }
+            }
+          } catch { /* Keep the server board if a saved draft is unreadable. */ }
+        }
         dispatch({ type: 'SET_TURN_PHASE', phase:'TURN_START' });
         setDisconnectBanner(null);
         break;
@@ -301,7 +338,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
         console.warn('[Battle] Rate limit warning');
         break;
     }
-  }, [dispatch]);
+  }, [dispatch,draftKey,propMyTeam]);
 
   // ── WebSocket接続（オンライン対戦用） ──
   const wsUrl = matchId ? `${getWsBaseUrl()}/match/${matchId}/ws` : '';
