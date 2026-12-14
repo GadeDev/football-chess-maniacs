@@ -134,3 +134,25 @@ nav button,nav button:hover,nav button:focus-visible{font-size:18px;color:#ffe6b
 .lobby{top:-12%;font-size:12px}#rivals h1{font-size:1.5em}.rules{display:grid}
 #app #ticker{font-size:12px}#app #caption{font-size:13px}#scorebar{flex-wrap:wrap}
 }
+
+#intermission,.interval header,.interval [data-handler="4"]{display:none}
+.interval #intermission{display:block}
+@media(min-width:900px){
+ #app{max-width:min(99vw,calc(164vh + 12px))}
+ #app:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:4px 14px;align-items:start}
+ #app>*{grid-column:2}
+ #app .brand{grid-column:1;grid-row:1}
+ #app #scorebar{grid-column:1;grid-row:2;margin:0}
+ #app #ticker{grid-column:1;grid-row:3}
+ #app #boardWrap{grid-column:1;grid-row:4/16;width:100%;position:sticky;top:52px}
+ #app #chip,#app #guide{margin:0}
+ #app #confirmRow{flex-wrap:wrap}
+ #app #confirmBtn{flex-basis:100%}
+ #app #matchbar{flex-direction:column;align-items:stretch}
+ #app #matchbar select{max-width:100%}
+ #app #mgrInfo{max-height:80px;overflow:auto}
+ #app #howto,#app details{grid-column:1/-1}
+ #app #matchMode{grid-row:1}
+ #app #auto{grid-row:2}
+ #app #camBtns{flex-wrap:wrap}
+}

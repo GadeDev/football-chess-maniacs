@@ -2140,7 +2140,7 @@ function renderChrome(){
   const half = S.turn <= S.half1Turns ? 1 : 2;
   const tih = half === 1 ? S.turn : S.turn - S.half1Turns;
   let clock = (half===1 ? '前半' : '後半') + ' Turn ' + tih;
-  if(S.full){ const mins = (tih-1)*3; clock += '（' + (half===1 ? mins : 45+mins) + '分）'; }
+  if(S.full) clock+=' / 60　'+clockTextFor((S.turn-1)*45000);
   $('clockText').textContent = S.phase==='ended' ? '試合終了' : clock;
   $('ordersCount').textContent = '指示 ' + orderedSet().size + '/11';
   $('guide').innerHTML = guideText();
@@ -2459,7 +2459,7 @@ async function onConfirm(){
   updateMgrInfo();
   S.lastReplay = { startPieces, startFreeHex, result, pk };
   S.replayDirty = false;
-  if(goalTeam) S.board = freshBoard(opp(goalTeam));
+  if(goalTeam && S.turn<S.totalTurns && S.turn!==S.half1Turns) S.board = freshBoard(opp(goalTeam));
   if(S.turn===1) records=[];
   records.push($('clockText').textContent+'　'+S.scoreH+' − '+S.scoreA+'　'+result.summary+'　'+($('log').innerText||''));
   try{localStorage.fcmsClubHistory=JSON.stringify(records)}catch{}
@@ -2477,12 +2477,13 @@ async function onConfirm(){
   let ceremonyAfter = null;
   if(finishedTurn === S.half1Turns){
     const ko = S.firstKickoff === 'home' ? 'away' : 'home';
+    if(!watching){S.phase='interval';renderChrome();await halfTime(ko)}
     S.board = freshBoard(ko);
     ceremonyAfter = 'secondhalf';
   } else if(goalTeam){
     ceremonyAfter = 'kickoff';
   }
-  resetInput(); S.phase = 'input'; renderAll();
+  resetInput(); S.phase = ceremonyAfter?'ceremony':'input'; renderAll();
   if(ceremonyAfter){
     S.phase = 'ceremony'; renderChrome();
     if(ceremonyAfter === 'secondhalf'){
@@ -2678,3 +2679,32 @@ setInterval(()=>{
  $('matchMode').textContent=(overtime?'秒読み ':('持ち時間 '+clockTextFor(Math.max(0,remaining-dt))+'　この手 '))+clockTextFor(Math.max(0,limit-dt));
  if(dt>=limit)onConfirm();
 },200);
+
+function halfTime(ko){
+ return new Promise(resolve=>{
+   const deadline=performance.now()+180000;
+   const editor=$('editor');
+   const finish=$('finishHalf');
+   editor.classList.add('interval');
+   shapes=structuredClone(activeShape);
+   $('kick').value=ko;
+   $('kick').onchange();
+   editShape();
+   function close(apply){
+     clearInterval(id);
+     if(apply&&performance.now()<deadline)activeShape=structuredClone(shapes);
+     shapes=structuredClone(activeShape);
+     draft=shapes[ko];steps=[];
+     editor.classList.remove('interval');
+     finish.onclick=null;$('keepHalf').onclick=null;
+     show('app');resolve();
+   }
+   function update(){
+     const left=deadline-performance.now();
+     if(left<=0){close(false);return}
+     $('halfLeft').textContent='ハーフタイム　'+S.scoreH+' − '+S.scoreA+'　残り '+clockTextFor(left)+'　時間切れは変更前の布陣で再開';
+   }
+   const id=setInterval(update,250);
+   finish.onclick=()=>close(true);$('keepHalf').onclick=()=>close(false);update();
+ });
+}
