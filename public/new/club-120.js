@@ -601,12 +601,12 @@ const laneKeyOfCol = col => col <= 6 ? 'L' : col <= 14 ? 'C' : 'R';
 const LANE_NAME = { L: '左サイド', C: '中央', R: '右サイド' };
 const perspLane = (team, col) => { const l = laneKeyOfCol(col); if(team === 'home') return l; return l === 'L' ? 'R' : l === 'R' ? 'L' : 'C'; };
 const MANAGERS = {
-  adapter:  { type:'対策家',       name:'黒田 勘助', desc:'やられた場所をすぐ締める',     laneBias:{},                    riskMul:1.0,  progressMul:1.0,  pressDelta: 0, guardLane:null,   guardPull:0, alert:{ threshold:3, maxPull:3,   mode:'direct',  mul:1.0 } },
-  idealist: { type:'頑固な理想家', name:'石原 一徹', desc:'相手に合わせず自分の型を通す', laneBias:{ C:2.5 },             riskMul:0.8,  progressMul:1.2,  pressDelta: 0, guardLane:null,   guardPull:0, alert:null },
-  reverse:  { type:'裏読み型',     name:'浅井 深',   desc:'相手の裏をかいて先回りする',   laneBias:{},                    riskMul:0.9,  progressMul:1.0,  pressDelta: 0, guardLane:null,   guardPull:0, alert:{ threshold:3, maxPull:3, mode:'reverse', mul:0.9 } },
-  central:  { type:'中央攻略型',   name:'堂本 力',   desc:'中央を固めて攻め、中央を守る', laneBias:{ C:3, L:-1, R:-1 },    riskMul:1.0,  progressMul:1.05, pressDelta: 0, guardLane:'C',    guardPull:1, alert:{ threshold:3, maxPull:2,   mode:'direct',  mul:0.5 } },
-  wide:     { type:'サイド展開型', name:'羽田 翼',   desc:'幅を使って攻め、外へ追い込む', laneBias:{ L:2.5, R:2.5, C:-1.5 }, riskMul:1.0, progressMul:1.0, pressDelta: 0, guardLane:'side', guardPull:1, alert:{ threshold:3, maxPull:2,   mode:'direct',  mul:0.6 } },
-  cautious: { type:'慎重型',       name:'守屋 実',   desc:'無理をせず、形を崩さない',     laneBias:{},                    riskMul:1.5,  progressMul:0.85, pressDelta:-1, guardLane:null,   guardPull:0, alert:{ threshold:4, maxPull:2,   mode:'direct',  mul:0.5 } },
+  adapter:  { type:'対策家',       name:'フリードリヒ・ヴァイスハウプト', desc:'やられた場所をすぐ締める',     laneBias:{},                    riskMul:1.0,  progressMul:1.0,  pressDelta: 0, guardLane:null,   guardPull:0, alert:{ threshold:3, maxPull:3,   mode:'direct',  mul:1.0 } },
+  idealist: { type:'頑固な理想家', name:'セバスチャン・ヴァイスハウプト', desc:'相手に合わせず自分の型を通す', laneBias:{ C:2.5 },             riskMul:0.8,  progressMul:1.2,  pressDelta: 0, guardLane:null,   guardPull:0, alert:null },
+  reverse:  { type:'裏読み型',     name:'ルドルフ・ヴァイスハウプト',   desc:'相手の裏をかいて先回りする',   laneBias:{},                    riskMul:0.9,  progressMul:1.0,  pressDelta: 0, guardLane:null,   guardPull:0, alert:{ threshold:3, maxPull:3, mode:'reverse', mul:0.9 } },
+  central:  { type:'中央攻略型',   name:'ルイス・カブレラ',   desc:'中央を固めて攻め、中央を守る', laneBias:{ C:3, L:-1, R:-1 },    riskMul:1.0,  progressMul:1.05, pressDelta: 0, guardLane:'C',    guardPull:1, alert:{ threshold:3, maxPull:2,   mode:'direct',  mul:0.5 } },
+  wide:     { type:'サイド展開型', name:'ディエゴ・フォンセカ',   desc:'幅を使って攻め、外へ追い込む', laneBias:{ L:2.5, R:2.5, C:-1.5 }, riskMul:1.0, progressMul:1.0, pressDelta: 0, guardLane:'side', guardPull:1, alert:{ threshold:3, maxPull:2,   mode:'direct',  mul:0.6 } },
+  cautious: { type:'慎重型',       name:'ハロルド・プレストン',   desc:'無理をせず、形を崩さない',     laneBias:{},                    riskMul:1.5,  progressMul:0.85, pressDelta:-1, guardLane:null,   guardPull:0, alert:{ threshold:4, maxPull:2,   mode:'direct',  mul:0.5 } },
 };
 const MANAGER_IDS = Object.keys(MANAGERS);
 const COM_STATE = { managers: { home: null, away: null }, hist: { home: [], away: [] }, total: { home: 0, away: 0 }, alert: { home: null, away: null } };
@@ -2462,12 +2462,12 @@ async function onConfirm(){
   if(goalTeam && S.turn<S.totalTurns && S.turn!==S.half1Turns) S.board = freshBoard(opp(goalTeam));
   if(S.turn===1) {
     records=[];
-    archiveId=Date.now();
+    archiveId=Date.now();archivePlayers={...COM_STATE.managers};
   }
   const frame={...S.lastReplay,scoreH:S.scoreH,scoreA:S.scoreA};
   writeFrame(archiveId,S.turn,frame).catch(()=>{$('mgrInfo').textContent='映像を保存できませんでした。'});
   records.push($('clockText').textContent+'　'+S.scoreH+' − '+S.scoreA+'　'+result.summary+'　'+($('log').innerText||''));
-  try{localStorage.fcmsClubHistory=JSON.stringify({id:archiveId,records})}catch{}
+  try{localStorage.fcmsClubHistory=JSON.stringify({id:archiveId,records,players:archivePlayers})}catch{}
   const finishedTurn = S.turn;
   S.turn++;
   if(finishedTurn === S.totalTurns){
@@ -2522,6 +2522,7 @@ function initMatch(){
   S = newMatchState();
   const mv = $('mgrSel') ? $('mgrSel').value : 'random';
   startComMatch($('side').value||null, mv === 'random' ? MANAGER_IDS[Math.floor(Math.random() * MANAGER_IDS.length)] : mv);
+  showDuel($('duel'),COM_STATE.managers);
   updateMgrInfo();
   buildBoard();
   resetInput();
@@ -2579,8 +2580,8 @@ const gradients='<defs><radialGradient id="cream" cx=".32" cy=".25" r=".82"><sto
 function show(id){for(const k of ['home','editor','rivals','app','records'])$(k).hidden=k!==id;scrollTo(0,0)}
 const standardShape=()=>TEMPLATE.map(({col,row})=>({col,row}));
 let shapes={home:standardShape(),away:standardShape()},draft=shapes.home,pick=7,steps=[],book=new Map(),records=[];
-let archiveId=null;
-try{book=new Map(JSON.parse(localStorage.fcmsClubFormations||'[]'));const h=JSON.parse(localStorage.fcmsClubHistory||'[]');records=Array.isArray(h)?h:h.records||[];archiveId=h.id||null}catch{}
+let archiveId=null,archivePlayers=null;
+try{book=new Map(JSON.parse(localStorage.fcmsClubFormations||'[]'));const h=JSON.parse(localStorage.fcmsClubHistory||'[]');records=Array.isArray(h)?h:h.records||[];archiveId=h.id||null;archivePlayers=h.players||null}catch{}
 function syncShape(){shapes[$('kick').value]=draft}
 $('kick').onchange=()=>{draft=shapes[$('kick').value];steps=[];drawDraft()};
 function editShape(){show('editor');drawDraft()}
@@ -2615,10 +2616,34 @@ $('save').onclick=()=>{
  try{localStorage.fcmsClubFormations=JSON.stringify([...book]);$('notice').textContent='保存しました。別名で保存すると複製できます。'}catch{$('notice').textContent='この画面を閉じるまで保持します'}
 };
 let chosen='central';
-['cautious','central','wide'].forEach((id,i)=>{
- const b=document.createElement('button');b.style.setProperty('--x',['11%','50%','89%'][i]);b.innerHTML='<i></i>'+Array.from($('mgrSel').options).find(o=>o.value===id).textContent;b.setAttribute('aria-pressed',id===chosen);
- b.onclick=()=>{chosen=id;$('opponent').value=id;for(const item of $('cards').children)item.setAttribute('aria-pressed',item===b)};$('cards').append(b);
-});
+const castOrder=['cautious','central','wide','adapter','idealist','reverse'];
+function portrait(id){
+  const img=document.createElement('img');
+  img.src='/new/portraits/'+id+'.webp';
+  img.alt='';
+  return img;
+}
+function showDuel(container,players){
+  container.replaceChildren();
+  if(!players || !MANAGER_IDS.includes(players.away))return;
+  for(const team of ['home','away']){
+    const id=players[team],entry=document.createElement('span');
+    const npc=MANAGER_IDS.includes(id);
+    if(npc)entry.append(portrait(id));
+    entry.append((team==='home'?'白　':'黒　')+(npc?MANAGERS[id].name:'あなた'));
+    container.append(entry);
+  }
+}
+for(const id of castOrder){
+  const b=document.createElement('button'),m=MANAGERS[id];
+  const title=document.createElement('strong'),style=document.createElement('span');
+  title.textContent=m.name;
+  style.textContent=m.type;
+  b.append(portrait(id),title,style);
+  b.setAttribute('aria-pressed',String(id===chosen));
+  b.onclick=()=>{$('opponent').value=id;$('opponent').onchange()};
+  $('cards').append(b);
+}
 $('start').onclick=()=>{syncShape();activeShape=structuredClone(shapes);$('mgrSel').value=$('opponent').value;show('app');initMatch()};
 function backHome(){if(confirm('対局を終了してタイトルへ戻りますか？'))location.reload()}
 
@@ -2639,7 +2664,7 @@ for(const o of $('mgrSel').options){
 $('opponent').value=chosen;
 $('opponent').onchange=()=>{
  chosen=$('opponent').value;
- Array.from($('cards').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(['cautious','central','wide'][i]===chosen)));
+ Array.from($('cards').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(castOrder[i]===chosen)));
 };
 $('side').onchange=()=>{
  $('timed').disabled=!!$('side').value;
@@ -2651,7 +2676,7 @@ function resetTimer(){
  watching=!!$('side').value;autoPlay=false;
  $('auto').hidden=!watching;$('auto').textContent='自動再生';
  clockEnabled=!watching&&$('timed').checked;remaining=3600000;since=null;turnNo=0;
- $('matchMode').textContent=watching?'観戦　白 '+$('side').selectedOptions[0].textContent+' ／ 黒 '+$('opponent').selectedOptions[0].textContent:clockEnabled?'持ち時間 60:00':'時間制限なし';
+ $('matchMode').textContent=watching?'NPC対局　観戦中':clockEnabled?'持ち時間 60:00':'時間制限なし';
 }
 function startClock(){
  if(!clockEnabled||since!==null)return;
@@ -2748,6 +2773,12 @@ let reviewing=false,reviewTurn=1;
 function historyView(){
   show('records');
   $('entries').textContent=records.length?'':'まだ確定したターンはありません。';
+  if(archivePlayers){
+    const heading=document.createElement('div');
+    heading.className='duel';
+    showDuel(heading,archivePlayers);
+    $('entries').append(heading);
+  }
   records.forEach((line,index)=>{
     const p=document.createElement('p');
     p.textContent=line;
@@ -2774,6 +2805,7 @@ async function reviewFrame(turn,button){
     S={...newMatchState(),phase:'replay',board:result.board,turn,scoreH,scoreA};
     show('app');$('result').style.display='none';$('review').hidden=false;$('replayBtn').hidden=true;
     $('auto').hidden=true;$('mgrInfo').textContent='';
+    showDuel($('duel'),archivePlayers);
     $('matchMode').textContent='棋譜再生　'+turn+' / '+records.length;
     buildBoard();resetInput();camReset(false);renderChrome();
     await playReplay(startPieces,startFreeHex,result,{pk});
