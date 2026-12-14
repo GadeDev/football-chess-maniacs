@@ -270,3 +270,17 @@ nav button,nav button:hover,nav button:focus-visible{font-size:18px;color:#ffe6b
  #app button{font-size:12px;padding:4px}#app #confirmBtn{font-size:14px}
  #editor main{display:flex}#editor #field{width:49vw}#editor aside{width:47vw}
 }
+
+#story span{display:block;padding:7px 0;border-bottom:1px solid #c8a65d40;line-height:1.55}
+#story span:first-child{color:#f7de9c;font-weight:bold}
+#story .interrupted{color:#ffc1a7}
+#picker{background:#0c241e;color:#f7ecd4;border:1px solid #bba06b;border-radius:12px;width:min(94vw,440px);padding:14px;max-height:90dvh;overscroll-behavior:contain}
+#picker::backdrop{background:#020a08bb}
+#picker form{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#0c241e}
+#picker button{min-height:46px;font-size:15px}
+#pickList{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+#pickList button{min-height:57px;padding:6px}
+#pickList small{display:block;margin-top:3px;color:#e6ce96}
+#pickRoute{font-size:14px;color:#f7de9c;margin-top:7px}
+#pickInfo{width:100%}
+#app.choosing #players{color:#ffedbf;border-color:#d3ae65}

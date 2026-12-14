@@ -1852,7 +1852,7 @@ function svgPoint(clientX, clientY){
       const point=[...pointers.values()][0];
       dragStart={...point,cam:{x:CAM.x,y:CAM.y}};
     }
-    if(pointers.size === 0){ dragStart = null; setTimeout(() => { camMoved = false; }, 0); }
+    if(pointers.size === 0) dragStart = null;
   };
   window.addEventListener('pointerup', endPointer);
   window.addEventListener('pointercancel', endPointer);
@@ -2172,6 +2172,10 @@ function onPieceTap(id){if(watching)return;
     addOp({ type:'pass', pieceId: sel.id, targetPieceId: p.id });
     S.selectedId = p.id; S.mode = null; renderAll(); maybeFocus(p.id); return;
   }
+  if(phone.matches && S.mode==='pass' && sel && p.id!==sel.id){
+    $('guide').textContent=p.team==='home'?'届きません。「受け手」から選択':'相手の選手です。味方を選択';
+    return;
+  }
   S.selectedId = id; S.mode = null; renderAll(); maybeFocus(id);
 }
 function onHexTap(c, r){if(watching)return;
@@ -2189,6 +2193,7 @@ function onHexTap(c, r){if(watching)return;
     const occupied = new Set(S.board.pieces.map(p=>key(p.col,p.row)));
     if(!occupied.has(key(c,r)) && hexDistance(sel,hex)<=throughRange(sel)&&!shotCell(sel,hex)){ addOp({ type:'throughPass', pieceId: sel.id, target: hex }); S.selectedId = null; S.mode = null; renderAll(); return; }
     if(inShootZone(sel, 'home') && c>=7 && c<=14 && r>=31){ addOp({ type:'shoot', pieceId: sel.id }); S.selectedId = null; S.mode = null; renderAll(); return; }
+    if(phone.matches && own?.id!==sel.id){$('guide').textContent='範囲内の味方か空きマスを選択';return}
     if(own){ S.selectedId = own.id; S.mode = null; renderAll(); maybeFocus(own.id); }
     return;
   }
@@ -2227,6 +2232,7 @@ function renderChrome(){
   $('app').dataset.phase=S.phase;
   $('app').classList.toggle('spectating',watching);
   $('app').classList.toggle('choosing',!!S.mode);
+  if(S.phase!=='input' && $('picker').open)$('picker').close();
   if(S.phase!=='input')$('unorderedList').style.display='none';
   if(S.phase!=='input' && $('sheet').open)$('sheet').close();
   $('scoreText').textContent = S.scoreH + ' - ' + S.scoreA;
@@ -2241,7 +2247,12 @@ function renderChrome(){
   renderActions();
   if(phone.matches){
     const p=S.selectedId && pieceById(S.selectedId);
-    $('players').textContent=p?Number(p.id.slice(1))+'番':'選手';
+    $('players').textContent=watching||S.phase!=='input'?'情報':S.mode==='pass'?'受け手':'選手';
+    if(S.phase==='input'){
+      if(S.mode==='pass') $('guide').textContent=routeLine()+'　味方か空きマスへ';
+      else if(!p && !S.ops.length && S.lastReplay?.result?.brief) $('guide').textContent=S.lastReplay.result.brief;
+      else if(S.ballSeq.length && (!p||p.id===S.displayHolder)) $('guide').textContent=routeLine();
+    }
     $('guide').innerHTML=$('guide').innerHTML.replace('（取り消すときは下のボタン）','');
     requestAnimationFrame(anchorActions);
   }
@@ -2366,7 +2377,7 @@ function buildLog(events){
       for(const a of e.result.attempts) h += judgeLine((a.kind==='cut1'?'パスカット1 ':'パスカット2 ') + L(a.interceptorId), a, 'カット成功', 'カット失敗');
       h += '<div class="judge">' + L(e.passerId) + ' のパスはカットされました</div>';
     }
-    if(e.type==='PASS_DELIVERED') h += '<div class="judge">' + (e.kind==='throughPass'?'スルーパス ':'パス ') + L(e.passerId) + ' → ' + L(e.receiverId) + ' <span class="ok">配送成功</span></div>';
+    if(e.type==='PASS_DELIVERED') h += '<div class="judge">' + (e.kind==='throughPass'?'スルーパス ':'パス ') + L(e.passerId) + ' → ' + L(e.receiverId) + ' 受け手に到達</div>';
     if(e.type==='SHOOT'){
       const r = e.result;
       h += judgeLine('シュートブロック', r.blockCheck, 'ブロックされた', 'ブロックされず');
@@ -2446,12 +2457,13 @@ async function playReplay(startPieces,startFreeHex,result,extra){
    const cut=e.type==='PASS_CUT',to=cut?spot(r.cut.interceptorId):b;
    const target=tp?.target||startById.get(b.id);
    say(shirt(a.id)+' → '+(tp?'スペースへ':shirt(b.id))+'　｜　'+(tp?'スルーパス':'パス'));
-   await ball(a,to,target,cut?red:jade);
+   const offside=!cut&&next?.type==='OFFSIDE';
+   await ball(a,to,target,cut?red:offside?gold:jade);
    if(cut){SND.play('tackle');burst(to.col,to.row,red)}
    take(to.id);
    const moved=!tp&&hexDistance(target,b)>0;
    const adjust=tp&&hexDistance(tp.actual,b)>0?'落下点から2マス以内の'+shirt(b.id)+'が受け手。':moved?'受け手の移動先へ。':'';
-   await note(shift+adjust+(cut?shirt(a.id)+' → '+shirt(b.id)+'を'+shirt(to.id)+'がカット':shirt(a.id)+' → '+shirt(b.id)+'　パス成功'),cut?red:jade,cut||shift||adjust?1750:680);
+   await note(shift+adjust+(cut?shirt(a.id)+' → '+shirt(b.id)+'へのパスを'+shirt(to.id)+'がカット':shirt(a.id)+' → '+shirt(b.id)+(offside?'　オフサイド':'　パス成功')),cut?red:offside?gold:jade,cut||shift||adjust?1750:680);
   }
   if(tp&&(e.type==='LOOSE_BALL'||e.type==='BALL_ACQUIRED')){
    const from=spot(tp.passer);say(shirt(from.id)+'のスルーパス');await ball(from,tp.actual,tp.target,red);
@@ -2490,18 +2502,39 @@ async function playReplay(startPieces,startFreeHex,result,extra){
  const status=finish?'ゴール　｜　キックオフへ':state;
  drawPieces(final.pieces,now||null,final.freeBallHex);
  const planned=orders.filter(o=>['pass','throughPass','shoot'].includes(o.type));
+ const missed=[];
  const done=evs.filter(e=>e.type==='SHOOT'||e.type==='PASS_CUT'||e.type==='PASS_DELIVERED'||e.through);
  for(const o of planned){
    const idx=done.findIndex(e=>(e.passerId||e.shooterId||e.through?.passer)===o.pieceId);
    if(idx>=0){done.splice(idx,1);continue}
    const stop=evs.find(e=>e.type==='PASS_CUT'||e.type==='OFFSIDE')||evs.find((e,i)=>e.type==='TACKLE'&&e.result.success&&evs[i+2]?.type!=='FOUL');
    const why=stop?.type==='PASS_CUT'?'先のパスがカットされた':stop?.type==='OFFSIDE'?'オフサイドで中断':stop?.type==='TACKLE'?'タックル後にボールが渡らず':'保持できず';
-   notes.push(shirt(o.pieceId)+'の'+(o.type==='shoot'?'シュート':'パス')+'は未実行（'+why+'）');
+   const action=shirt(o.pieceId)+(o.type==='shoot'?'のシュート':o.type==='throughPass'?'のスルーパス':' → '+shirt(o.targetPieceId));
+   missed.push(action);
+   notes.push(action+'は未実行（'+why+'）');
  }
  if(!finish&&now!==holder&&now)notes.push('プレー再開後　｜　'+state);
  $('holding').textContent='直前の手　｜　'+status;
- say(notes.find(n=>n.includes('カット')||n.includes('ずれた')||n.includes('奪取'))||notes.at(-1)||'保持状況に変化なし　｜　'+status);
- $('story').textContent=notes.join('　／　');
+ const stopEvent=evs.find(e=>e.type==='PASS_CUT'||e.type==='OFFSIDE'||e.type==='BATTLE_DELAY');
+ const tackle=evs.find((e,i)=>e.type==='TACKLE'&&e.result.success&&evs[i+2]?.type!=='FOUL');
+ const shot=evs.find(e=>e.type==='SHOOT');
+ const shotText={saved_ck:'GKがはじきCK',saved_catch:'GKがキャッチ',blocked:'シュートブロック',missed:'枠外'};
+ const summary=finish?'ゴール':extra?.pk?'PK失敗':shot?shotText[shot.result.outcome]:stopEvent?.type==='PASS_CUT'?shirt(stopEvent.result.cut.interceptorId)+'がカット':
+   stopEvent?.type==='OFFSIDE'?shirt(stopEvent.receiverId)+'がオフサイド':
+   stopEvent?.type==='BATTLE_DELAY'?'遅延判定':evs.some(e=>e.through?.deviated)?'スルーパスが1マスずれた':
+   evs.some(e=>e.through&&['BALL_ACQUIRED','LOOSE_BALL'].includes(e.type))?'受け手なし':
+   evs.some(e=>e.type==='PASS_DELIVERED')?'パス成功':tackle?shirt(tackle.result.tacklerId)+'が奪取':'';
+ result.brief=(summary?summary+'　':'')+(missed.length?missed.length+'件未実行':finish?'キックオフへ':state);
+ if(missed.length){say((summary||'ボールが届かず')+'　｜　未実行　'+missed[0]+(missed.length>1?' ほか'+(missed.length-1)+'件':''),red);await wait(1800)}
+ say(result.brief);
+ const story=$('story');
+ story.replaceChildren();
+ for(const line of [status,...notes]){
+   const row=document.createElement('span');
+   row.textContent=line;
+   if(/未実行|ずれた|カット|オフサイド|受け手なし/.test(line))row.className='interrupted';
+   story.append(row);
+ }
  $('log').innerHTML=buildLog(evs);
  result.summary=notes.concat(status).join('　／　');
 }
@@ -2536,7 +2569,7 @@ async function onConfirm(){
   const startPieces = S.board.pieces.map(clonePiece);
   const startFreeHex = S.board.freeBallHex || null;
   const result = processTurn(S.board, [...homeOrders, ...awayOrders]);
-  result.userPlan=homeOrders; S.board = result.board;
+  result.userPlan=watching&&startPieces.some(p=>p.team==='away'&&p.hasBall)?awayOrders:homeOrders; S.board = result.board;
   let goalTeam = null;
   const shootEv = result.events.find(e=>e.type==='SHOOT');
   if(shootEv){
@@ -2638,8 +2671,11 @@ function initMatch(){
     .then(() => { if(S && S.phase === 'ceremony'){ S.phase = 'input'; renderAll(); } });
 }
 $('confirmBtn').addEventListener('click', onConfirm);
-$('undoBtn').addEventListener('click', () => { S.ops.pop(); rebuildInput(); S.selectedId = null; S.mode = null; S.replayDirty = true; renderAll(); });
-$('clearBtn').addEventListener('click', () => { S.ops = []; rebuildInput(); S.selectedId = null; S.mode = null; S.replayDirty = true; renderAll(); });
+$('undoBtn').addEventListener('click', () => { const old=S.ops.pop(); rebuildInput();
+  const resume=phone.matches&&old&&old.pieceId===S.displayHolder&&['pass','throughPass','shoot'].includes(old.type);
+  S.selectedId=resume?old.pieceId:null; S.mode=null; S.replayDirty=!!S.ops.length;
+  renderAll(); if(resume)maybeFocus(old.pieceId); });
+$('clearBtn').addEventListener('click', () => { S.ops = []; rebuildInput(); S.selectedId = null; S.mode = null; S.replayDirty = false; renderAll(); });
 $('resetBtn').addEventListener('click',()=>{if(confirm('対局を最初からやり直しますか？'))initMatch()});
 $('againBtn').addEventListener('click', initMatch);
 $('eraSel').addEventListener('change', ev => { setEra(ev.target.value); $('caption').textContent = 'COMの時代を「' + CURRENT_ERA + '」に切り替えました（配置の違いは次のキックオフから）'; });
@@ -2983,6 +3019,7 @@ const panelHomes=panelNodes.map(node=>{
   node.before(marker);return marker;
 });
 function layoutClub(){
+  if($('picker').open)$('picker').close();
   if($('sheet').open)$('sheet').close();
   if(phone.matches){
     $('sheetBody').append(...panelNodes);
@@ -2998,9 +3035,40 @@ function openSheet(node){
   $('sheetBody').scrollTop=Math.max(0,node.offsetTop-$('sheetBody').offsetTop-8);
 }
 $('more').onclick=()=>openSheet(panelNodes[0]);
+function routeLine(){
+  const route=S.ballSeq.map(o=>Number(o.pieceId.slice(1)));
+  const last=S.ballSeq.at(-1);
+  route.push(last?.type==='shoot'?'シュート':last?.type==='throughPass'?'スペース':
+    S.displayHolder?Number(S.displayHolder.slice(1)):'');
+  return (route.length>5?'… → ':'')+route.slice(-5).join(' → ');
+}
 $('players').onclick=()=>{
-  if(S.selectedId)openSheet($('chip'));
-  else $('ordersCount').click();
+  if(watching||S.phase!=='input')return openSheet($('duel'));
+  const sel=pieceById(S.selectedId),pass=S.mode==='pass'&&sel&&sel.id===S.displayHolder;
+  const choices=S.board.pieces.filter(p=>p.team==='home'&&
+    (!pass||(p.id!==sel.id&&hexDistance(sel,p)<=accuratePassRange(sel))));
+  $('pickTitle').textContent=pass?shirt(sel.id)+'からのパス':'白の選手を選択';
+  $('pickRoute').textContent=pass&&!choices.length?'範囲内に味方がいません。盤面の空きマスへパスできます。':
+    S.ballSeq.length?'指示中　'+routeLine():pass?'受け手を選択':'背番号を選ぶと盤面で拡大します';
+  $('pickInfo').hidden=!sel;
+  $('pickInfo').onclick=()=>{$('picker').close();openSheet($('chip'))};
+  $('pickList').replaceChildren();
+  for(const p of choices){
+    const btn=document.createElement('button');
+    btn.textContent=Number(p.id.slice(1))+' '+p.position;
+    const label=document.createElement('small');
+    label.textContent=pass?hexDistance(sel,p)+'マス':p.id===S.displayHolder?'ボール':isOrdered(p.id)?'指示済み':'未指示';
+    btn.append(label);
+    if(p.id===S.displayHolder)btn.className='gold';
+    btn.onclick=()=>{
+      $('picker').close();
+      if(S.phase!=='input')return;
+      camMoved=false;
+      onPieceTap(p.id);
+    };
+    $('pickList').append(btn);
+  }
+  $('picker').showModal();
 };
 $('last').onclick=()=>{$('story').parentElement.open=true;openSheet($('replayBtn'))};
 $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()};

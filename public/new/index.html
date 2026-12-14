@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FootballChessManiacS · 120</title>
 
-<link rel="stylesheet" href="/new/club-120.css?v=5"></head>
+<link rel="stylesheet" href="/new/club-120.css?v=7"></head>
 <body><section id="home"><a class="lobby" href="/">メインメニューへ</a><div class="pocketTitle"><small>CLUB MATCH</small><h1>FootballChessManiacS</h1></div><nav><button data-handler="0">対局を始める</button><button data-handler="1">布陣を組む</button><button data-handler="2">棋譜を見る</button></nav></section>
 <section id="editor" hidden><header><button data-handler="3">‹ 戻る</button>　布陣編集</header>
 <div id="intermission"><p id="halfLeft"></p><button id="keepHalf">変更せず後半へ</button> <button id="finishHalf" class="gold">布陣を確定して後半へ</button></div><main><svg id="field" viewBox="-3 340 389 338"></svg><aside>
@@ -23,6 +23,11 @@
 
 <div id="app" hidden>
   <div id="phoneBar"><button id="more" aria-label="対局メニュー">☰</button><button id="players">選手</button><button id="last">経過</button></div>
+  <dialog id="picker" aria-labelledby="pickTitle">
+    <form method="dialog"><strong id="pickTitle"></strong><button>閉じる ×</button></form>
+    <div id="pickRoute"></div><div id="pickList"></div>
+    <button id="pickInfo">選手の詳細</button>
+  </dialog>
   <dialog id="sheet"><form method="dialog"><button>閉じる ×</button></form><div id="sheetBody"></div></dialog>
   <div class="brand"><button data-handler="8">‹ タイトル</button>　FootballChessManiacS</div>
   <div id="review" hidden><button id="reviewBack">‹ 棋譜一覧</button> <button id="reviewPrev">前の手</button> <button id="reviewAgain">再生</button> <button id="reviewNext">次の手</button></div>
@@ -96,4 +101,4 @@
 
 
 
-<script src="/new/club-120.js?v=6"></script></body></html>
+<script src="/new/club-120.js?v=7"></script></body></html>
