@@ -24,14 +24,16 @@ async function room(shape?:unknown){
   const r=await session.fetch(new Request('https://game/init',{method:'POST',body:JSON.stringify({matchId:'test',homeUserId:'home',awayUserId:'away'})}));
   expect(r.status).toBe(200);
   const play=(i:number,t:number)=>session.webSocketMessage(seats[i] as any,JSON.stringify({type:'TURN_INPUT',turn:t,match_id:'test',player_id:'',orders:[],timestamp:Date.now(),sequence:t-1,nonce:i+'-'+t,client_hash:''}));
-  return {session,map,messages,queue,play,seats};
+  const ready=(i:number,shape:unknown=null)=>session.webSocketMessage(seats[i] as any,JSON.stringify({type:'HALF_READY',turn:map.get('gameState').turn,shape}));
+  return {session,map,messages,queue,play,seats,ready};
 }
 it('plays 120 turns with independent clocks, one half time and an external scorebook',async()=>{
-  const {map,messages,queue,play}=await room();
+  const {map,messages,queue,play,ready}=await room();
   for(let turn=1;turn<=120;turn++){
     const start=map.get('gameState').turnStartedAt;
     vi.setSystemTime(start+12000);await play(0,turn);
     vi.setSystemTime(start+28000);await play(1,turn);
+    if(turn===60){await ready(0);await ready(1)}
     expect(map.get('gameState').turn).toBe(turn+1);
   }
   expect(map.get('gameState').banks).toEqual({home:2160000,away:240000});
@@ -86,7 +88,7 @@ it('does not restart the disconnect grace period on repeated close',async()=>{
 });
 it('switches the two layouts at half time and mirrors the away coordinates',async()=>{
   const line=(row:number)=>Array.from({length:11},(_,col)=>({col,row}));
-  const {map,play}=await room({home:line(14),away:line(8)});
+  const {map,play,ready}=await room({home:line(14),away:line(8)});
   const state=map.get('gameState');
   const homeStarts=state.kickoffTeam==='home';
   expect(state.board.pieces[0].coord).toEqual({col:0,row:homeStarts?14:8});
@@ -94,6 +96,7 @@ it('switches the two layouts at half time and mirrors the away coordinates',asyn
   state.halfTimeTurn=1;
   vi.setSystemTime(state.turnStartedAt+1000);
   await play(0,1);await play(1,1);
+  await ready(0);await ready(1);
   const second=map.get('gameState').board;
   expect(second.pieces[0].coord.row).toBe(homeStarts?8:14);
   expect(second.pieces[11].coord.row).toBe(homeStarts?19:25);
@@ -110,4 +113,55 @@ it('only penalises three consecutive deep blocks, clearing on a ball return',()=
   b.freeBallHex={col:18,row:4};
   expect(advance().passiveStreak?.home).toBe(0);
   expect(b.passiveTacticsTeams).not.toContain('home');
+});
+async function intervalRoom(){
+  const r=await room();
+  const s=r.map.get('gameState');
+  s.halfTimeTurn=1;
+  vi.setSystemTime(s.turnStartedAt+1000);
+  await r.play(0,1);await r.play(1,1);
+  return r;
+}
+it('conceals edits, rejects duplicate cells and early turn submissions, starts when both lock',async()=>{
+  const {map,messages,play,ready}=await intervalRoom();
+  const seats=messages.filter(m=>m.type==='HALF_EDIT');
+  expect(seats).toHaveLength(2);
+  expect(seats[0].kickoff).not.toBe(seats[1].kickoff);
+  const line=Array.from({length:11},(_,col)=>({col,row:12}));
+  await ready(0,{home:line,away:line.map(()=>line[0])});
+  expect(messages.at(-1).type).toBe('HALF_INVALID');
+  const before=messages.length;
+  await ready(0,{home:line,away:line});
+  await ready(0);
+  expect(messages.slice(before).every(m=>m.seat==='home' && m.locked)).toBe(true);
+  await play(1,2);
+  expect(map.get('gameState').turnInputs).toEqual({});
+  expect(messages.at(-1).shape.home).not.toEqual(line);
+  vi.advanceTimersByTime(60000);
+  await ready(1);
+  const s=map.get('gameState');
+  expect(s.interval).toBeUndefined();
+  expect(s.board.pieces[0].coord).toEqual(line[0]);
+  expect(s.banks).toEqual({home:3599000,away:3599000});
+  expect(messages.filter(m=>m.type==='HALFTIME')).toHaveLength(2);
+});
+it('keeps confirmed changes on interval timeout without using either clock',async()=>{
+  const {map,session,ready}=await intervalRoom();
+  const line=Array.from({length:11},(_,col)=>({col,row:9}));
+  await ready(1,{home:line,away:line});
+  vi.setSystemTime(map.get('alarm'));
+  await session.alarm();
+  const s=map.get('gameState');
+  expect(s.interval).toBeUndefined();
+  expect(s.board.pieces[11].coord).toEqual({col:21,row:24});
+  expect(s.shapes.home).toBeUndefined();
+  expect(s.banks).toEqual({home:3599000,away:3599000});
+  expect(map.get('alarm')).toBe(s.turnStartedAt+90000);
+});
+it('still enforces the disconnect deadline during the interval',async()=>{
+  const {map,session,seats,queue}=await intervalRoom();
+  await session.webSocketClose(seats[1] as any,1006,'',false);
+  vi.setSystemTime(map.get('alarm'));
+  await session.alarm();
+  expect(queue[0]).toMatchObject({reason:'disconnect',disconnectLoser:'away'});
 });

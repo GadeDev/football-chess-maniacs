@@ -94,6 +94,8 @@ export interface GameState {
 
 /** WebSocketメッセージ型 */
 export type WsMessage =
+  | {type:'HALF_EDIT';turn:number;left:number;score:number[];kickoff:boolean;positions:string[];locked:boolean;shape:import('../club_shape').ClubShape}
+  | {type:'HALF_INVALID'}
   | {type:'CLUB_CLOCK';turn:number;bank:number;delay:number;left:number;locked:boolean}
   | { type: 'TURN_RESULT'; turn: number; board: GameState['board']; scoreHome: number; scoreAway: number; events: GameEvent[] }
   | { type: 'MATCH_END'; disconnectLoser?: Team; reason: string; scoreHome: number; scoreAway: number }
@@ -101,7 +103,7 @@ export type WsMessage =
   | { type: 'RECONNECT'; nextSequence?:number; locked?:boolean; state: { turn: number; board: GameState['board']; scoreHome: number; scoreAway: number } }
   | { type: 'INPUT_ACCEPTED'; turn: number }
   | { type: 'INPUT_REJECTED'; violations: unknown[]; expectedSequence?: number }
-  | { type: 'HALFTIME'; scoreHome: number; scoreAway: number; secondHalfKickoff: Team; board: { pieces: PieceData[] }; turn: number }
+  | { type: 'HALFTIME'; resume?:boolean; scoreHome: number; scoreAway: number; secondHalfKickoff: Team; board: { pieces: PieceData[] }; turn: number }
   | { type: 'RATE_LIMIT_WARNING' }
   | { type: 'PONG'; timestamp: number }
   | { type: 'ERROR'; message: string };

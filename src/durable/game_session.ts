@@ -324,6 +324,27 @@ export class GameSession extends DurableObject<Env['Bindings']> {
     const msg = parsed as { type: string; [key: string]: unknown };
 
     switch (msg.type) {
+      case 'HALF_READY':
+        await this.ctx.blockConcurrencyWhile(async()=>{
+          const s=await this.getGameState();
+          if(!s?.interval || s.status!=='playing' || msg.turn!==s.turn || !s.banks) return;
+          if(Date.now()>=s.interval.until) return this.runAlarm();
+          const team=attachment.team;
+          if(team in s.interval.ready) return this.sendInterval(ws,s,team);
+          const shape=msg.shape;
+          if(shape!==null && !validShape(shape)) {
+            ws.send(JSON.stringify({type:'HALF_INVALID'}));
+            return;
+          }
+          const clean=(points:NonNullable<typeof shape>['home'])=>points.map(({col,row})=>({col,row}));
+          s.interval.ready[team]=shape && {home:clean(shape.home),away:clean(shape.away)};
+          if(Object.keys(s.interval.ready).length===2) return this.startSecondHalf(s);
+          await this.ctx.storage.put('gameState',s);
+          for(const socket of this.ctx.getWebSockets()){
+            if(socket.deserializeAttachment()?.userId===userId) this.sendInterval(socket,s,team);
+          }
+        });
+        break;
       case 'TURN_INPUT': {
         const turnMsg = msg as Record<string, unknown>;
         if (
@@ -384,6 +405,7 @@ export class GameSession extends DurableObject<Env['Bindings']> {
         return;
       }
 
+      if (state.interval) return this.sendInterval(ws,state,attachment.team);
       if (input.match_id !== state.matchId || input.turn !== state.turn || state.turnInputs[attachment.userId] ||
           (state.banks && Date.now() >= deadline(state,attachment.userId))) {
         ws.send(JSON.stringify({type:'INPUT_REJECTED',violations:[],expectedSequence:(state.lastSequences[attachment.userId] ?? -1)+1}));
@@ -544,6 +566,17 @@ export class GameSession extends DurableObject<Env['Bindings']> {
     // ── ハーフタイム判定 ──
     if (state.half === 1 && state.turn > state.halfTimeTurn) {
       state.half = 2;
+      if(state.banks){
+        state.interval={until:Date.now()+183000,ready:{}};
+        state.turnStartedAt=state.interval.until;
+        await this.ctx.storage.put('gameState',state);
+        await this.ctx.storage.setAlarm(nextAlarm(state));
+        for(const ws of this.ctx.getWebSockets()){
+          const seat=ws.deserializeAttachment() as WsAttachment | null;
+          if(seat) this.sendInterval(ws,state,seat.team);
+        }
+        return;
+      }
       state.status = 'halftime';
       const secondHalfKickoff: Team = state.kickoffTeam === 'home' ? 'away' : 'home';
       state.board = createBoardFromFormation(state.homeField, state.awayField, secondHalfKickoff, state.homeBench, state.awayBench, state.shapes);
@@ -577,7 +610,38 @@ export class GameSession extends DurableObject<Env['Bindings']> {
 
   // ── ターンタイマー（alarm） ──
 
+  private sendInterval(ws:WebSocket,s:GameState,team:Team) {
+    const interval=s.interval!;
+    const kickoff=team!==s.kickoffTeam;
+    const initial=createBoardFromFormation(s.homeField,s.awayField,team);
+    const own=initial.pieces.filter(p=>p.team===team);
+    const coords=own.map(({coord:{col,row}})=>team==='home'?{col,row}:{col:21-col,row:33-row});
+    ws.send(JSON.stringify({type:'HALF_EDIT',turn:s.turn,left:interval.until-Date.now(),
+      score:[s.scoreHome,s.scoreAway],kickoff,positions:own.map(p=>p.position),
+      locked:team in interval.ready,shape:interval.ready[team] ?? s.shapes?.[team] ?? {home:coords,away:coords}}));
+  }
+
+  private async startSecondHalf(s:GameState){
+    const kickoff=s.kickoffTeam==='home'?'away':'home';
+    for(const team of ['home','away'] as const){
+      const shape=s.interval!.ready[team];
+      if(shape) (s.shapes??={})[team]=shape;
+    }
+    delete s.interval;
+    s.board=createBoardFromFormation(s.homeField,s.awayField,kickoff,s.homeBench,s.awayBench,s.shapes);
+    s.turnStartedAt=Date.now()+3500;
+    await this.ctx.storage.put('gameState',s);
+    await this.ctx.storage.setAlarm(nextAlarm(s));
+    this.broadcast(JSON.stringify({type:'HALFTIME',resume:true,turn:s.turn,board:s.board,
+      secondHalfKickoff:kickoff,scoreHome:s.scoreHome,scoreAway:s.scoreAway}));
+    for(const ws of this.ctx.getWebSockets()){
+      const seat=ws.deserializeAttachment() as WsAttachment | null;
+      if(seat)this.sendClock(ws,s,seat.userId);
+    }
+  }
+
   private sendClock(ws:WebSocket,s:GameState,uid:string) {
+    if(s.interval) return this.sendInterval(ws,s,uid===s.homeUserId?'home':'away');
     const now=Date.now();
     ws.send(JSON.stringify({type:'CLUB_CLOCK',turn:s.turn,bank:s.banks![uid],
       delay:(s.turnStartedAt ?? now)-now, left:deadline(s,uid)-now, locked:!!s.turnInputs[uid]}));
@@ -602,6 +666,11 @@ export class GameSession extends DurableObject<Env['Bindings']> {
 
     if(state.banks){
       const now=Date.now();
+      if(state.interval){
+        if(now>=state.interval.until) await this.startSecondHalf(state);
+        else await this.ctx.storage.setAlarm(nextAlarm(state));
+        return;
+      }
       const due=[state.homeUserId,state.awayUserId].filter(uid=>!state.turnInputs[uid] && now>=deadline(state,uid))
         .sort((a,b)=>deadline(state,a)-deadline(state,b));
       for(const uid of due){

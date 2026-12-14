@@ -17,6 +17,7 @@ export function charge(s: GameState, uid: string, now: number) {
 
 export function nextAlarm(s: GameState) {
   return Math.min(
+    s.interval?.until ?? Infinity,
     ...[s.homeUserId,s.awayUserId].filter(uid=>!s.turnInputs[uid]).map(uid=>deadline(s,uid)),
     ...Object.values(s.disconnectedPlayers).map(at=>at+DISCONNECT_GRACE_MS),
   );
