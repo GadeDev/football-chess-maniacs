@@ -639,6 +639,12 @@ const en: Dict = {
   // ----- Match ceremonies / PK shootout -----
   'ceremony.kick_off': 'KICK OFF',
   'ceremony.first_half': '1st Half',
+  'plan.next': 'Next',
+  'plan.auto': 'Auto-select',
+  'plan.chain': 'Chain passes',
+  'plan.review': 'Orders',
+  'plan.edit': 'Edit',
+  'plan.warning': 'Editing a pass clears subsequent ball actions.',
   'interval.ourKick': 'Your kickoff',
   'interval.theirKick': 'Opponent kickoff',
   'interval.ourBall': 'Your ball',

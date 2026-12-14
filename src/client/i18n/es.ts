@@ -639,6 +639,12 @@ const es: Dict = {
   // ----- Ceremonias del partido / tanda de PK -----
   'ceremony.kick_off': 'SAQUE INICIAL',
   'ceremony.first_half': '1.ª parte',
+  'plan.next': 'Siguiente',
+  'plan.auto': 'Auto',
+  'plan.chain': 'Pases',
+  'plan.review': 'Órdenes',
+  'plan.edit': 'Editar',
+  'plan.warning': 'Editar un pase cancela las acciones posteriores con el balón.',
   'interval.ourKick': 'Sacamos nosotros',
   'interval.theirKick': 'Saca el rival',
   'interval.ourBall': 'Nuestro saque',

@@ -291,3 +291,9 @@ nav button,nav button:hover,nav button:focus-visible{font-size:18px;color:#ffe6b
  #home nav #resume{position:static;font-size:15px;grid-row:1}
  #app .brand button,#pauseHalf{min-height:44px}
 }
+#app #ordersCount{background:transparent;border:0;padding:0 3px;font:inherit;color:#efd697;min-height:26px}
+#pickTools{display:flex;gap:6px;margin:6px 0}
+#pickTools button{flex:1}
+#pickChain[aria-pressed=true],#pickList .planned{background:#e4ca91;color:#10261d}
+#pickChain[aria-pressed=true]::before{content:'✓ '}
+#pickList .reviewLine{grid-column:1/-1;min-height:44px;text-align:left;padding-left:12px}

@@ -313,6 +313,15 @@ export default function HexBoard({
     (e: React.MouseEvent) => {
       if (wasDragging()) return; // ドラッグ操作だった場合は無視
 
+      // While the camera follows a receiver, use the tapped shirt rather than a moving hex.
+      if(actionMode==='pass' && selectedPieceId && e.target instanceof Element){
+        const id=e.target.closest('[data-piece-id]')?.getAttribute('data-piece-id');
+        const target=pieces.find(p=>p.id===id);
+        if(target && target.id!==selectedPieceId){
+          onHexClick(target.coord);
+          return;
+        }
+      }
       const board = screenToBoard(e.clientX, e.clientY);
       if (!board) return;
       const cell = findNearestHex(board.bx, board.by);
@@ -378,6 +387,15 @@ export default function HexBoard({
   const handleMouseMove = useCallback(
     (e: React.MouseEvent) => {
       if (isMobile) return;
+      // While the camera follows a receiver, use the tapped shirt rather than a moving hex.
+      if(actionMode==='pass' && selectedPieceId && e.target instanceof Element){
+        const id=e.target.closest('[data-piece-id]')?.getAttribute('data-piece-id');
+        const target=pieces.find(p=>p.id===id);
+        if(target && target.id!==selectedPieceId){
+          onHexClick(target.coord);
+          return;
+        }
+      }
       const board = screenToBoard(e.clientX, e.clientY);
       if (!board) return;
       const cell = findNearestHex(board.bx, board.by);

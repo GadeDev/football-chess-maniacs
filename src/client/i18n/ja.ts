@@ -640,6 +640,12 @@ const ja: Dict = {
   // ----- 試合演出 / PK戦 -----
   'ceremony.kick_off': 'KICK OFF',
   'ceremony.first_half': '1st Half',
+  'plan.next': '次へ',
+  'plan.auto': '自動選択',
+  'plan.chain': '連続パス',
+  'plan.review': '指示一覧',
+  'plan.edit': '修正',
+  'plan.warning': 'パスを修正すると、その先のボール操作も取り消します。',
   'interval.ourKick': '後半は自チームのキックオフ',
   'interval.theirKick': '後半は相手のキックオフ',
   'interval.ourBall': '自分が蹴る',

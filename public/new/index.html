@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FootballChessManiacS · 120</title>
 
-<link rel="stylesheet" href="/new/club-120.css?v=8"></head>
+<link rel="stylesheet" href="/new/club-120.css?v=10"></head>
 <body><section id="home"><a class="lobby" href="/">メインメニューへ</a><div class="pocketTitle"><small>CLUB MATCH</small><h1>FootballChessManiacS</h1></div><nav><button data-handler="0">対局を始める</button><button data-handler="1">布陣を組む</button><button data-handler="2">棋譜を見る</button><button id="resume" hidden>続きから</button></nav></section>
 <section id="editor" hidden><header><button data-handler="3">‹ 戻る</button>　布陣編集</header>
 <div id="intermission"><button id="pauseHalf">中断</button><p id="halfLeft"></p><button id="keepHalf">変更せず後半へ</button> <button id="finishHalf" class="gold">布陣を確定して後半へ</button></div><main><svg id="field" viewBox="-3 340 389 338"></svg><aside>
@@ -25,7 +25,7 @@
   <div id="phoneBar"><button id="more" aria-label="対局メニュー">☰</button><button id="players">選手</button><button id="last">経過</button></div>
   <dialog id="picker" aria-labelledby="pickTitle">
     <form method="dialog"><strong id="pickTitle"></strong><button>閉じる ×</button></form>
-    <div id="pickRoute"></div><div id="pickList"></div>
+    <div id="pickTools"><button id="pickNext">次の未指示</button><button id="pickChain" aria-pressed="false">連続パス</button></div><div id="pickRoute"></div><div id="pickList"></div>
     <button id="pickInfo">選手の詳細</button>
   </dialog>
   <dialog id="sheet"><form method="dialog"><button>閉じる ×</button></form><div id="sheetBody"></div></dialog>
@@ -34,7 +34,7 @@
 <div id="duel"></div><div id="matchMode"></div><button id="auto" hidden>自動再生</button><div id="scorebar">
     <span><span class="teamH">HOME</span> <span class="score" id="scoreText">0 - 0</span> <span class="teamA">AWAY</span></span>
     <span id="clockText">前半 Turn 1</span>
-    <span id="ordersCount">指示 0/11</span>
+    <button id="ordersCount">指示 0/11</button>
   </div>
   <div id="mgrInfo" style="font-size:12px; color:var(--mut); padding:2px 2px 0;"></div>
   <div id="unorderedList"></div>
@@ -86,7 +86,7 @@
       ① 自分のコマをタップすると、<b>行ける範囲が黄色く光ります</b>。光っているマスをタップすると移動の指示になります。敵の陣地（ZOC）に入ると止まるマスはオレンジの枠で出ます。<br>
       ② ボールを持っているコマは、操作ボタンで「⚽パス」「🏃ドリブル」を選びます。パスでは、青い輪の味方＝パス、シアンのマス＝スルーパス、ゴールの赤いマス＝シュートです。パスが通れば、受けた人から続けてパスを出せます。<br>
       ③ シュートできる位置では「🥅シュート」にゴール確率（%）が出ます。<br>
-      ④ 全員に指示しなくても「指示確定」は押せます。指示のない選手はその場に残ります。<br>
+      ④ 指示数をタップすると全員の指示を確認できます。パスを修正すると、その先のボール操作も取り消します。<br>⑤ 全員に指示しなくても「指示確定」は押せます。指示のない選手はその場に残ります。<br>
       判定はすべて確率です。有利な形を作ると成功率が上がります。ターンのあと、下の「判定ログ」で各判定の確率と内訳が見られます。<br>
       ⑤ コマには1つずつ<b>特性（個性）</b>があります（例：FWは「フィニッシャー」でシュート成功率+5）。コマを選ぶと下に特性が出ます。相手のCOMも同じ特性を持ち、特性に合わせてパス先やシュートの判断を変えてきます。<br>
       ⑥ 9番の金色の空きマスは長いスルーパス用です。通常の精度範囲を1マス超えると15％、2マス超えると30％の確率で落下点がずれます。<br>⑦ 下の「COMの時代」を切り替えると、相手の戦い方が時代ごとに変わります（草創期はドリブル偏重、近代化期は組織守備、現代はハイプレスなど）。配置の違いは次のキックオフから出ます。<br>⑧ 下の「COMの監督」を切り替えると、相手監督の性格が変わります（対策家はやられた場所を締め、裏読み型は逆を警戒します）。同じ方面へパスを繰り返すと警戒が立ち、上の監督欄と判定ログに出ます。締めた分だけ別の場所が空くので、裏をかくのがコツです。<br>⑨ 盤面はドラッグで動かせ、「＋ 寄る／－ 遠く」ボタン・ホイール・ピンチで拡大縮小できます。狭い画面では選んだコマへ自動で寄ります。音は「🔊 音」ボタンで切り替えます。<br>⑩ ボールが自陣の守備エリア外にあり、同エリアに9人以上が残る状態が3手続くと、次の手は相手のタックルとパスカットの判定が10ポイント有利になります。条件が続く間は毎手判定します。
@@ -101,4 +101,4 @@
 
 
 
-<script src="/new/club-120.js?v=9"></script><div role="status" id="saveError" hidden>中断データを保存できません。画面を閉じずに端末の空き容量をご確認ください。</div></body></html>
+<script src="/new/club-120.js?v=10"></script><div role="status" id="saveError" hidden>中断データを保存できません。画面を閉じずに端末の空き容量をご確認ください。</div></body></html>

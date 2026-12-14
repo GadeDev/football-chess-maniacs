@@ -640,6 +640,12 @@ const ko: Dict = {
   // ----- 경기 연출 / PK전 -----
   'ceremony.kick_off': '킥오프',
   'ceremony.first_half': '1번째 하프',
+  'plan.next': '다음',
+  'plan.auto': '자동 선택',
+  'plan.chain': '연속 패스',
+  'plan.review': '지시 목록',
+  'plan.edit': '수정',
+  'plan.warning': '패스를 수정하면 이후의 볼 동작도 취소됩니다.',
   'interval.ourKick': '후반은 우리 팀 킥오프',
   'interval.theirKick': '후반은 상대 팀 킥오프',
   'interval.ourBall': '우리 공',
