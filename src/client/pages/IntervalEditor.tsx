@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {getLocale} from '../i18n';
+import {t} from '../i18n';
 import type {WsMessage} from '../types';
 import {validShape,type ClubShape} from '../../club_shape';
 import './interval.css';
@@ -8,7 +8,6 @@ export type IntervalData=Extract<WsMessage,{type:'HALF_EDIT'}> & {until:number;i
 type Props={data:IntervalData;connected:boolean;storageKey:string;send:(msg:unknown)=>boolean};
 
 export function IntervalEditor({data,connected,storageKey,send}:Props){
-  const ja=getLocale()==='ja';
   const [mode,setMode]=useState<'home'|'away'>(data.kickoff?'home':'away');
   const [draft,setDraft]=useState<ClubShape>(()=>{
     try {
@@ -46,17 +45,17 @@ export function IntervalEditor({data,connected,storageKey,send}:Props){
   }
   const submit=(shape:ClubShape|null)=>send({type:'HALF_READY',turn:data.turn,shape});
   if(data.until-now>180000)return null;
-  return <div className="fc-interval" role="dialog" aria-modal="true" aria-label="Half time" onKeyDown={e=>e.stopPropagation()}>
+  return <div className="fc-interval" role="dialog" aria-modal="true" aria-label={t('ceremony.half_time')} onKeyDown={e=>e.stopPropagation()}>
     <section>
-      <header><strong>HALF TIME　{data.score.join(' – ')}</strong><time>{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</time></header>
-      <p>{data.kickoff?(ja?'後半は自チームのキックオフ':'Your kickoff'):(ja?'後半は相手のキックオフ':'Opponent kickoff')}</p>
+      <header><strong>{t('ceremony.half_time')} {data.score.join(' – ')}</strong><time>{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</time></header>
+      <p>{data.kickoff?(t('interval.ourKick')):(t('interval.theirKick'))}</p>
       <nav>
-        <button aria-pressed={mode==='home'} onClick={()=>{setMode('home');select(undefined)}}>{ja?'自分が蹴る':'Your ball'}</button>
-        <button aria-pressed={mode==='away'} onClick={()=>{setMode('away');select(undefined)}}>{ja?'相手が蹴る':'Their ball'}</button>
-        <button onClick={()=>setZoom(!zoom)}>{zoom?(ja?'全体':'Fit'):(ja?'拡大':'Zoom')}</button>
+        <button aria-pressed={mode==='home'} onClick={()=>{setMode('home');select(undefined)}}>{t('interval.ourBall')}</button>
+        <button aria-pressed={mode==='away'} onClick={()=>{setMode('away');select(undefined)}}>{t('interval.theirBall')}</button>
+        <button onClick={()=>setZoom(!zoom)}>{zoom?(t('interval.fit')):(t('interval.zoom'))}</button>
       </nav>
-      <p role="status">{!connected?(ja?'再接続中…':'Reconnecting…'):data.locked?(ja?'確定済み・相手を待っています':'Ready · Waiting for opponent'):!seconds?(ja?'後半を準備中…':'Resuming…'):data.invalid?(ja?'配置を確認してください':'Check positions'):selected===undefined?(ja?'選手を選び、移動先をタップ。選手同士は入れ替え。':'Select a player, then a destination to move or swap.'):
-        '#'+(selected+1)+' '+data.positions[selected]+(ja?'　移動先を選択':' · Pick a destination')}</p>
+      <p role="status">{!connected?(t('interval.reconnect')):data.locked?(t('interval.waiting')):!seconds?(t('interval.resuming')):data.invalid?(t('interval.invalid')):selected===undefined?(t('interval.help')):
+        '#'+(selected+1)+' '+data.positions[selected]+(t('interval.target'))}</p>
       <div className="fc-scroll"><div className={'fc-half'+(zoom?' zoom':'')}>
         {Array.from({length:374},(_,i)=>{
           const col=i%22,row=16-Math.floor(i/22);
@@ -68,10 +67,10 @@ export function IntervalEditor({data,connected,storageKey,send}:Props){
         })}
       </div></div>
       {!disabled && <>
-        <p>{ja?'時間切れの場合は変更前の布陣で再開します。':'Unconfirmed changes expire at zero.'}</p>
+        <p>{t('interval.expires')}</p>
         <footer>
-          <button disabled={!connected} onClick={()=>submit(null)}>{ja?'変更なしで確定':'Keep original'}</button>
-          <button disabled={!connected || !validShape(draft)} onClick={()=>submit(draft)}>{ja?'布陣を確定':'Confirm'}</button>
+          <button disabled={!connected} onClick={()=>submit(null)}>{t('interval.keep')}</button>
+          <button disabled={!connected || !validShape(draft)} onClick={()=>submit(draft)}>{t('interval.confirm')}</button>
         </footer>
       </>}
     </section>
