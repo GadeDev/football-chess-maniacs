@@ -98,7 +98,7 @@ export type WsMessage =
   | { type: 'TURN_RESULT'; turn: number; board: GameState['board']; scoreHome: number; scoreAway: number; events: GameEvent[] }
   | { type: 'MATCH_END'; disconnectLoser?: Team; reason: string; scoreHome: number; scoreAway: number }
   | { type: 'OPPONENT_DISCONNECTED'; graceSeconds: number }
-  | { type: 'RECONNECT'; state: { turn: number; board: GameState['board']; scoreHome: number; scoreAway: number } }
+  | { type: 'RECONNECT'; nextSequence?:number; locked?:boolean; state: { turn: number; board: GameState['board']; scoreHome: number; scoreAway: number } }
   | { type: 'INPUT_ACCEPTED'; turn: number }
   | { type: 'INPUT_REJECTED'; violations: unknown[]; expectedSequence?: number }
   | { type: 'HALFTIME'; scoreHome: number; scoreAway: number; secondHalfKickoff: Team; board: { pieces: PieceData[] }; turn: number }

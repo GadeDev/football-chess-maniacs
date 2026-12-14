@@ -3017,6 +3017,18 @@ async function useSlot(save){
   }catch{$('notice').textContent='会員枠を利用できません。ログイン状態と通信をご確認ください。'}
   finally{$('upload').disabled=$('download').disabled=false}
 }
+async function setOnlineShape(reset){
+  if(!confirm(reset?'対人戦でチーム本来の配置に戻しますか？':'次回以降のオンライン対人戦に、攻守両方の配置を適用しますか？ 選手は対人戦の登録順で配置されます。'))return;
+  syncShape();
+  $('onlineShape').disabled=$('resetShape').disabled=true;
+  try{
+    await clubSlot('/online',reset?{reset:true}:{...shapes,name:$('fname').value.trim()||'Online'});
+    $('notice').textContent=(reset?'適用を解除しました。':'対人戦の布陣を登録しました。')+'反映には少し時間がかかります。進行中の対局には影響しません。';
+  }catch{$('notice').textContent='変更できません。ログイン状態と通信をご確認ください。'}
+  finally{$('onlineShape').disabled=$('resetShape').disabled=false}
+}
+$('onlineShape').onclick=()=>setOnlineShape(false);
+$('resetShape').onclick=()=>setOnlineShape(true);
 $('upload').onclick=()=>useSlot(true);
 $('download').onclick=()=>useSlot(false);
 try{

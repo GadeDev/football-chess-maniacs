@@ -24,7 +24,10 @@ export const MAX_GAME_TURNS = (TURNS_PER_HALF + MAX_AT) * 2; // 36
 // ================================================================
 
 /** ゲーム状態（DO永続ストレージに保存） */
+import type {ClubShape} from '../club_shape';
+type Shapes = Partial<Record<Team,ClubShape>>;
 export interface GameState {
+  shapes?: Shapes;
   matchId: string;
   homeUserId: string;
   awayUserId: string;
@@ -239,10 +242,19 @@ export function createBoardFromFormation(
   kickoffTeam: Team,
   homeBench?: unknown,
   awayBench?: unknown,
+  shapes?: Shapes,
 ): Board {
   const home = isValidField(homeField) ? homeField : DEFAULT_FIELD;
   const away = isValidField(awayField) ? awayField : DEFAULT_FIELD;
   const pieces: Piece[] = [...placeTeam(home, 'home'), ...placeTeam(away, 'away')];
+  for (const team of ['home','away'] as const) {
+    const layout = shapes?.[team]?.[team === kickoffTeam ? 'home' : 'away'];
+    if (!layout) continue;
+    pieces.filter(p=>p.team===team).forEach((piece,i)=>{
+      const {col,row}=layout[i];
+      piece.coord=team==='home'?{col,row}:{col:21-col,row:33-row};
+    });
+  }
   const bench: Piece[] = [
     ...placeBench(isValidBench(homeBench) ? homeBench : [], 'home'),
     ...placeBench(isValidBench(awayBench) ? awayBench : [], 'away'),

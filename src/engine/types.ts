@@ -63,6 +63,7 @@ export interface Board {
   /** 自陣保持による遅延行為カウント */
   possessionDelay?: PossessionDelayState | null;
   /** 消極的戦術ペナルティ中のチーム */
+  passiveStreak?: Record<Team, number>;
   passiveTacticsTeams?: Team[];
   /** ベンチ控えコマ（交代の投入元）。盤面上には存在しない */
   bench?: Piece[];

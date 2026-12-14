@@ -3,6 +3,7 @@
 // 1試合 = 1DO。WebSocket Hibernation API対応。
 // ============================================================
 
+import {onlineKey,validShape} from "../club_shape";
 import { INITIAL_BANK, deadline, charge, nextAlarm } from './club_clock';
 import { MATCH_LINEUP_PREFIX, readMatchLineup } from '../lib/matchLineup';
 import { DurableObject } from 'cloudflare:workers';
@@ -143,7 +144,11 @@ export class GameSession extends DurableObject<Env['Bindings']> {
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
 
-    const state = existingState;
+    const state = await this.getGameState();
+    if (!state || ![state.homeUserId,state.awayUserId].includes(userId)) return new Response(null,{status:403});
+    const since = state.disconnectedPlayers[userId];
+    if (state.banks && since != null && Date.now()-since >= DISCONNECT_GRACE_MS)
+      return new Response(null,{status:409});
     const team = state?.homeUserId === userId ? 'home' : 'away';
 
     this.ctx.acceptWebSocket(server, [userId]);
@@ -153,11 +158,14 @@ export class GameSession extends DurableObject<Env['Bindings']> {
     const reconnecting=!!state?.disconnectedPlayers[userId];
     if (state && reconnecting) {
       delete state.disconnectedPlayers[userId];
+      if(state.banks && state.status==='playing') await this.ctx.storage.setAlarm(nextAlarm(state));
       await this.ctx.storage.put('gameState', state);
     }
     if (state && (reconnecting || state.banks) && state.status === 'playing') {
       server.send(JSON.stringify({
         type: 'RECONNECT',
+        nextSequence:(state.lastSequences[userId] ?? -1)+1,
+        locked:!!state.turnInputs[userId],
         state: {
           turn: state.turn,
           board: state.board,
@@ -204,12 +212,21 @@ export class GameSession extends DurableObject<Env['Bindings']> {
     const halfTimeTurn = body.isComMatch ? TURNS_PER_HALF + firstHalfAT : 60;
     const totalTurns = body.isComMatch ? halfTimeTurn + TURNS_PER_HALF + secondHalfAT : 120;
 
+    const shapes: GameState['shapes'] = {};
+    if (!body.isComMatch && this.env.KV) {
+      await Promise.all((['home','away'] as const).map(async team=>{
+        const uid=team==='home'?body.homeUserId:body.awayUserId;
+        const shape=await this.env.KV.get(onlineKey(uid),'json').catch(()=>null);
+        if(validShape(shape)) shapes[team]=shape;
+      }));
+    }
     const state: GameState = {
+      shapes,
       matchId: body.matchId,
       homeUserId: body.homeUserId,
       awayUserId: body.awayUserId,
       turn: 1,
-      board: createBoardFromFormation(homeField, awayField, kickoffTeam, homeBench, awayBench),
+      board: createBoardFromFormation(homeField, awayField, kickoffTeam, homeBench, awayBench, shapes),
       homeField,
       awayField,
       homeBench,
@@ -323,7 +340,9 @@ export class GameSession extends DurableObject<Env['Bindings']> {
           ws.send(JSON.stringify({ type: 'ERROR', message: 'Invalid TURN_INPUT format' }));
           return;
         }
-        await this.handleTurnInput(ws, attachment, turnMsg as unknown as TurnInput);
+        const submit=()=>this.handleTurnInput(ws, attachment, turnMsg as unknown as TurnInput);
+        if ((await this.getGameState())?.banks) await this.ctx.blockConcurrencyWhile(submit);
+        else await submit();
         break;
       }
       case 'PING':
@@ -413,7 +432,7 @@ export class GameSession extends DurableObject<Env['Bindings']> {
         // resolveTurnはトランザクション外で実行（外部API呼び出しを含むため）
         shouldResolve = true;
         stateForResolve = state;
-        // stateはresolveTurn内でputされるので、ここではputしない
+        if (state.banks) await txn.put('gameState',state);
       } else {
         if(state.banks) await txn.setAlarm(nextAlarm(state));
         // 相手待ち: ここで永続化することで Hibernation しても入力が残る
@@ -482,7 +501,7 @@ export class GameSession extends DurableObject<Env['Bindings']> {
     if (goalScoredBy) {
       const kickoffTeam: Team = goalScoredBy === 'home' ? 'away' : 'home';
       // 注: 得点後リスタートは編成テンプレートに戻すため、ハーフ内の交代は元に戻る（既存仕様）
-      state.board = createBoardFromFormation(state.homeField, state.awayField, kickoffTeam, state.homeBench, state.awayBench);
+      state.board = createBoardFromFormation(state.homeField, state.awayField, kickoffTeam, state.homeBench, state.awayBench, state.shapes);
     }
 
     const logEntry = {
@@ -527,7 +546,7 @@ export class GameSession extends DurableObject<Env['Bindings']> {
       state.half = 2;
       state.status = 'halftime';
       const secondHalfKickoff: Team = state.kickoffTeam === 'home' ? 'away' : 'home';
-      state.board = createBoardFromFormation(state.homeField, state.awayField, secondHalfKickoff, state.homeBench, state.awayBench);
+      state.board = createBoardFromFormation(state.homeField, state.awayField, secondHalfKickoff, state.homeBench, state.awayBench, state.shapes);
       state.status = 'playing';
 
       this.broadcast(JSON.stringify({
@@ -565,6 +584,11 @@ export class GameSession extends DurableObject<Env['Bindings']> {
   }
 
   async alarm(): Promise<void> {
+    if ((await this.getGameState())?.banks) return this.ctx.blockConcurrencyWhile(()=>this.runAlarm());
+    return this.runAlarm();
+  }
+
+  private async runAlarm(): Promise<void> {
     const state = await this.getGameState();
     if (!state || state.status !== 'playing') return;
 
@@ -592,6 +616,10 @@ export class GameSession extends DurableObject<Env['Bindings']> {
       else {
         await this.ctx.storage.put('gameState',state);
         await this.ctx.storage.setAlarm(nextAlarm(state));
+        for(const ws of this.ctx.getWebSockets()){
+          const uid=(ws.deserializeAttachment() as WsAttachment | null)?.userId;
+          if(uid && due.includes(uid)) this.sendClock(ws,state,uid);
+        }
       }
       return;
     }
@@ -614,6 +642,7 @@ export class GameSession extends DurableObject<Env['Bindings']> {
     if (!state || state.status !== 'playing') return;
     if(this.ctx.getWebSockets(userId).some(socket=>socket.readyState===1))return;
 
+    if (state.disconnectedPlayers[userId] != null) return;
     state.disconnectedPlayers[userId] = Date.now();
     await this.ctx.storage.put('gameState', state);
 
