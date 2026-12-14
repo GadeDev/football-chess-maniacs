@@ -95,6 +95,7 @@ const ja: Dict = {
   'title.resume_match': '復帰する',
   'title.abandon_match': '棄権する',
   'title.preset_teams': 'プリセットチーム',
+  'title.club120': 'クラブ対局 ｜ 120ターン・布陣編集・NPC戦',
   'title.shop': 'ショップ',
   'title.collection': 'コレクション',
   'title.ranking': 'ランキング',

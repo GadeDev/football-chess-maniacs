@@ -94,6 +94,7 @@ const de: Dict = {
   'title.resume_match': 'Zurückkehren',
   'title.abandon_match': 'Aufgeben',
   'title.preset_teams': 'Vorgegebene Teams',
+  'title.club120': 'Club · 120 Züge gegen den Computer (Japanisch)',
   'title.shop': 'Shop',
   'title.collection': 'Sammlung',
   'title.ranking': 'Rangliste',

@@ -95,6 +95,7 @@ const zhCN: Dict = {
   'title.resume_match': '重新加入',
   'title.abandon_match': '弃权',
   'title.preset_teams': '预设球队',
+  'title.club120': '俱乐部对局 · 120回合人机战（日语）',
   'title.shop': '商店',
   'title.collection': '收藏',
   'title.ranking': '排行榜',
