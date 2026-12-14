@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FootballChessManiacS · 120</title>
 
-<link rel="stylesheet" href="/new/club-120.css"></head>
+<link rel="stylesheet" href="/new/club-120.css?v=2"></head>
 <body><section id="home"><a class="lobby" href="/">メインメニューへ</a><nav><button data-handler="0">対局を始める</button><button data-handler="1">布陣を組む</button><button data-handler="2">棋譜を見る</button></nav></section>
 <section id="editor" hidden><header><button data-handler="3">‹ 戻る</button>　布陣編集</header>
-<main><svg id="field" viewBox="-3 340 389 338"></svg><aside>
+<div id="intermission"><p id="halfLeft"></p><button id="keepHalf">変更せず後半へ</button> <button id="finishHalf" class="gold">布陣を確定して後半へ</button></div><main><svg id="field" viewBox="-3 340 389 338"></svg><aside>
 <select id="kick" aria-label="キックオフ"><option value="home">自分のキックオフ</option><option value="away">相手のキックオフ</option></select><h2 id="who"></h2><div id="ability" aria-live="polite"></div><p>この端末に保存します。選手を選び、移動先の空きHEXを選択してください。</p>
 <button id="undo">元に戻す</button> <button id="standard">標準配置</button>
 <hr><select id="choices" aria-label="保存した布陣"></select><input id="fname" maxlength="28" aria-label="布陣名" value="Formation 01">
@@ -41,7 +41,7 @@
   <div id="confirmRow">
     <button id="undoBtn">↩ 戻す</button>
     <button id="clearBtn">全取消</button>
-    <button id="confirmBtn">✓ ターン確定</button>
+    <button id="confirmBtn">指示確定</button>
   </div>
   <details><summary>直前の手の経過　｜　金の点線＝狙い　実線＝結果</summary><p id="story"></p></details><div id="result"><div class="big" id="resultText"></div><div style="margin-top:8px"><button id="againBtn">もう一度 最初から</button></div></div>
   <div id="ceremony"></div>
@@ -76,7 +76,7 @@
       ① 自分のコマをタップすると、<b>行ける範囲が黄色く光ります</b>。光っているマスをタップすると移動の指示になります。敵の陣地（ZOC）に入ると止まるマスはオレンジの枠で出ます。<br>
       ② ボールを持っているコマは、下のボタンで「⚽パス」「🏃ドリブル」を選びます。パスでは、青い輪の味方＝パス、シアンのマス＝スルーパス、ゴールの赤いマス＝シュートです。パスが通れば、受けた人から続けてパスを出せます。<br>
       ③ シュートできる位置では「🥅シュート」にゴール確率（%）が出ます。<br>
-      ④ 全員に指示しなくても「✓ ターン確定」は押せます。指示のない選手はその場に残ります。<br>
+      ④ 全員に指示しなくても「指示確定」は押せます。指示のない選手はその場に残ります。<br>
       判定はすべて確率です。有利な形を作ると成功率が上がります。ターンのあと、下の「判定ログ」で各判定の確率と内訳が見られます。<br>
       ⑤ コマには1つずつ<b>特性（個性）</b>があります（例：FWは「フィニッシャー」でシュート成功率+5）。コマを選ぶと下に特性が出ます。相手のCOMも同じ特性を持ち、特性に合わせてパス先やシュートの判断を変えてきます。<br>
       ⑥ 9番の金色の空きマスは長いスルーパス用です。通常の精度範囲を1マス超えると15％、2マス超えると30％の確率で落下点がずれます。<br>⑦ 下の「COMの時代」を切り替えると、相手の戦い方が時代ごとに変わります（草創期はドリブル偏重、近代化期は組織守備、現代はハイプレスなど）。配置の違いは次のキックオフから出ます。<br>⑧ 下の「COMの監督」を切り替えると、相手監督の性格が変わります（対策家はやられた場所を締め、裏読み型は逆を警戒します）。同じ方面へパスを繰り返すと警戒が立ち、上の監督欄と判定ログに出ます。締めた分だけ別の場所が空くので、裏をかくのがコツです。<br>⑨ 盤面はドラッグで動かせ、「＋ 寄る／－ 遠く」ボタン・ホイール・ピンチで拡大縮小できます。狭い画面では選んだコマへ自動で寄ります。音は「🔊 音」ボタンで切り替えます。
@@ -91,4 +91,4 @@
 
 
 
-<script src="/new/club-120.js"></script></body></html>
+<script src="/new/club-120.js?v=2"></script></body></html>
