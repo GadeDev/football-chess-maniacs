@@ -5,7 +5,7 @@ function part(a,b){
  if(i<0||j<0)throw Error(a)
  return js.slice(i,j)
 }
-const run=new Function('Math','index','retreat',part('/*ENGINE-START*/','/*ENGINE-END*/')+
+const run=new Function('Math','index','retreat','observe',part('/*ENGINE-START*/','/*ENGINE-END*/')+
  part('let S = null','const pieceById')+part('function resolvePK','async function onConfirm')+`
  const watching=true, pairs=[]
  for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)pairs.push([i,j])
@@ -33,6 +33,7 @@ const run=new Function('Math','index','retreat',part('/*ENGINE-START*/','/*ENGIN
    }
  }
  `+part('const startPieces = S.board.pieces.map(clonePiece);','pendingTurn={startPieces,')+`
+ if(observe)observe({startPieces,startFreeHex,result,pk,hexDistance,getMovementRange,goalCoord});
  const seq=[...homeOrders,...awayOrders].filter(o=>['pass','throughPass'].includes(o.type))
  const completed=result.events.filter(e=>e.type==='PASS_DELIVERED')
  if(seq.length>=2){
@@ -56,7 +57,8 @@ const run=new Function('Math','index','retreat',part('/*ENGINE-START*/','/*ENGIN
  }
  return {routes,index,side,deep,penalties,at100,white,black,kick:S.firstKickoff,half,h:S.scoreH,a:S.scoreA,goals,shots,events,orders}
 `)
-for(let i=Number(process.argv[2]||0);i<Number(process.argv[3]||1000);i+=Number(process.argv[4]||1)){
+module.exports=run;
+if(require.main===module)for(let i=Number(process.argv[2]||0);i<Number(process.argv[3]||1000);i+=Number(process.argv[4]||1)){
  let seed=Math.imul(i+1,2654435761)>>>0
  const rng=Object.create(Math)
  rng.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)

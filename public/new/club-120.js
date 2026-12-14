@@ -2252,6 +2252,7 @@ function renderChrome(){
   if(S.full) clock+=' / 60　'+clockTextFor((S.turn-1)*45000);
   $('clockText').textContent = S.phase==='ended' ? '試合終了' : clock;
   $('pickNext').disabled=orderedSet().size===11;
+  $('last').textContent=S.lastReplay?.result?.brief?.match(/未実行|ずれた|カット|オフサイド|受け手なし/)?'経過!':'経過';
   $('ordersCount').textContent = '指示 ' + orderedSet().size + '/11';
   $('guide').innerHTML = guideText();
   $('chip').innerHTML = chipText();
@@ -2439,15 +2440,21 @@ async function playReplay(startPieces,startFreeHex,result,extra){
    Object.assign(p,{col:m.to.col,row:m.to.row});
  }
  draw();await wait(720);clear();
+ // All movement resolves together. Show one pause, keeping every matchup in the log.
+ const stops=evs.filter(e=>e.type==='ZOC_STOP'&&e.pieceId.startsWith('h')&&!evs.some(t=>t.type==='TACKLE'&&t.result.dribblerId===e.pieceId&&t.result.success));
+ for(const e of stops){
+   const o=orders.find(o=>o.pieceId===e.pieceId&&o.target);
+   aim(startById.get(e.pieceId),o?.target);trace(startById.get(e.pieceId),e.coord,red);
+   trace(spot(e.zocOwnerId),spot(e.zocOwnerId),red);
+   notes.push(shirt(e.pieceId)+'は'+shirt(e.zocOwnerId)+'の守備範囲に入り停止');
+ }
+ if(stops.length){
+   say(stops.length===1?notes[0]:'白の'+stops.length+'人が相手の守備範囲で停止。詳細は「経過」へ',red);
+   await wait(stops.length===1?1150:1450);
+ }
  for(let i=0;i<evs.length;i++){
   const e=evs[i],r=e.result||{},next=evs[i+1],a=spot(e.passerId),b=spot(e.receiverId);
   const tp=e.through,shift=tp?.deviated?'精度範囲を超え、狙いから1マスずれた。':'';
-  if(e.type==='ZOC_STOP'&&e.pieceId.startsWith('h')&&!evs.some(t=>t.type==='TACKLE'&&t.result.dribblerId===e.pieceId&&t.result.success)){
-   const o=orders.find(o=>o.pieceId===e.pieceId&&o.target);
-   clear();aim(startById.get(e.pieceId),o?.target);trace(startById.get(e.pieceId),e.coord,red);
-   trace(spot(e.zocOwnerId),spot(e.zocOwnerId),red);
-   await note(shirt(e.pieceId)+'は'+shirt(e.zocOwnerId)+'の守備範囲に入り停止',red);
-  }
   if(e.type==='COLLISION'){
    clear();aim(startById.get(r.loserId),e.coord);trace(e.coord,spot(r.loserId),red);
    await note(shirt(r.loserId)+'は同じマスで'+shirt(r.winnerId)+'に競り負け、元の位置に残った',red);
@@ -2468,16 +2475,20 @@ async function playReplay(startPieces,startFreeHex,result,extra){
    const cut=e.type==='PASS_CUT',to=cut?spot(r.cut.interceptorId):b;
    const target=tp?.target||startById.get(b.id);
    say(shirt(a.id)+' → '+(tp?'スペースへ':shirt(b.id))+'　｜　'+(tp?'スルーパス':'パス'));
-   const offside=!cut&&next?.type==='OFFSIDE';
+   const ruling=next?.type==='BALL_ACQUIRED'&&next.pieceId===b.id?evs[i+2]:next;
+   const offside=!cut&&ruling?.type==='OFFSIDE'&&ruling.receiverId===b.id;
    await ball(a,to,target,cut?red:offside?gold:jade);
+   if(tp?.deviated && !cut)trace(tp.target,tp.actual,red);
    if(cut){SND.play('tackle');burst(to.col,to.row,red)}
    take(to.id);
    const moved=!tp&&hexDistance(target,b)>0;
    const adjust=tp&&hexDistance(tp.actual,b)>0?'落下点から2マス以内の'+shirt(b.id)+'が受け手。':moved?'受け手の移動先へ。':'';
-   await note(shift+adjust+(cut?shirt(a.id)+' → '+shirt(b.id)+'へのパスを'+shirt(to.id)+'がカット':shirt(a.id)+' → '+shirt(b.id)+(offside?'　オフサイド':'　パス成功')),cut?red:offside?gold:jade,cut||shift||adjust?1750:680);
+   const message=shift+adjust+(cut?shirt(a.id)+' → '+shirt(b.id)+'へのパスを'+shirt(to.id)+'がカット':shirt(a.id)+' → '+shirt(b.id)+(offside?'　オフサイド':'　パス成功'));
+   await note(message,cut?red:offside?gold:jade,Math.max(cut||shift||adjust?1750:680,Math.min(3200,message.length*48)));
   }
   if(tp&&(e.type==='LOOSE_BALL'||e.type==='BALL_ACQUIRED')){
    const from=spot(tp.passer);say(shirt(from.id)+'のスルーパス');await ball(from,tp.actual,tp.target,red);
+   if(tp.deviated)trace(tp.target,tp.actual,red);
    holder=e.pieceId||null;free=holder?null:tp.actual;draw();
    await note(shift+'落下点から2マス以内に受け手なし。'+(holder?shirt(holder)+'が回収':'フリーボール'),red,1850);
   }
@@ -2495,7 +2506,7 @@ async function playReplay(startPieces,startFreeHex,result,extra){
    await note(shirt(sh.id)+'のシュート　｜　'+(desc[r.outcome]||r.outcome));
    if(r.outcome==='goal')await goalCeremony(sh.team);
   }
-  if(e.type==='PASSIVE_TACTICS')await note('消極的戦術の判定。次のターンは相手の守備判定が有利');
+  if(e.type==='PASSIVE_TACTICS')await note((e.team==='home'?'白':'黒')+'が自陣深くに9人以上で3手以上。次の手は相手のタックル・パスカットに＋10');
  }
  for(const o of orders){
   if(!['move','dribble'].includes(o.type)||!o.target)continue;
@@ -2513,7 +2524,7 @@ async function playReplay(startPieces,startFreeHex,result,extra){
  const status=finish?'ゴール　｜　キックオフへ':state;
  drawPieces(final.pieces,now||null,final.freeBallHex);
  const planned=orders.filter(o=>['pass','throughPass','shoot'].includes(o.type));
- const missed=[];
+ const missed=[],skipped=[];
  const done=evs.filter(e=>e.type==='SHOOT'||e.type==='PASS_CUT'||e.type==='PASS_DELIVERED'||e.through);
  for(const o of planned){
    const idx=done.findIndex(e=>(e.passerId||e.shooterId||e.through?.passer)===o.pieceId);
@@ -2522,7 +2533,7 @@ async function playReplay(startPieces,startFreeHex,result,extra){
    const why=stop?.type==='PASS_CUT'?'先のパスがカットされた':stop?.type==='OFFSIDE'?'オフサイドで中断':stop?.type==='TACKLE'?'タックル後にボールが渡らず':'保持できず';
    const action=shirt(o.pieceId)+(o.type==='shoot'?'のシュート':o.type==='throughPass'?'のスルーパス':' → '+shirt(o.targetPieceId));
    missed.push(action);
-   notes.push(action+'は未実行（'+why+'）');
+   skipped.push(action+'は未実行（'+why+'）');
  }
  if(!finish&&now!==holder&&now)notes.push('プレー再開後　｜　'+state);
  $('holding').textContent='直前の手　｜　'+status;
@@ -2530,24 +2541,28 @@ async function playReplay(startPieces,startFreeHex,result,extra){
  const tackle=evs.find((e,i)=>e.type==='TACKLE'&&e.result.success&&evs[i+2]?.type!=='FOUL');
  const shot=evs.find(e=>e.type==='SHOOT');
  const shotText={saved_ck:'GKがはじきCK',saved_catch:'GKがキャッチ',blocked:'シュートブロック',missed:'枠外'};
+ const deviation=evs.some(e=>e.through?.deviated);
+ const delivered=evs.filter(e=>e.type==='PASS_DELIVERED').length;
  const summary=finish?'ゴール':extra?.pk?'PK失敗':shot?shotText[shot.result.outcome]:stopEvent?.type==='PASS_CUT'?shirt(stopEvent.result.cut.interceptorId)+'がカット':
    stopEvent?.type==='OFFSIDE'?shirt(stopEvent.receiverId)+'がオフサイド':
-   stopEvent?.type==='BATTLE_DELAY'?'遅延判定':evs.some(e=>e.through?.deviated)?'スルーパスが1マスずれた':
+   stopEvent?.type==='BATTLE_DELAY'?'遅延判定':deviation?'スルーパスが1マスずれた':
    evs.some(e=>e.through&&['BALL_ACQUIRED','LOOSE_BALL'].includes(e.type))?'受け手なし':
-   evs.some(e=>e.type==='PASS_DELIVERED')?'パス成功':tackle?shirt(tackle.result.tacklerId)+'が奪取':'';
- result.brief=(summary?summary+'　':'')+(missed.length?missed.length+'件未実行':finish?'キックオフへ':state);
+   delivered?(delivered===1?'パス成功':delivered+'本連続成功'):tackle?shirt(tackle.result.tacklerId)+'が奪取':'';
+ const headline=(deviation&&!summary?.includes('ずれ')?'1マスずれた　':'')+(summary||'');
+ result.brief=[headline,missed.length?missed.length+'件未実行':'',finish?'キックオフへ':state].filter(Boolean).join('　');
+ notes.unshift(...skipped);
  if(missed.length){say((summary||'ボールが届かず')+'　｜　未実行　'+missed[0]+(missed.length>1?' ほか'+(missed.length-1)+'件':''),red);await wait(1800)}
  say(result.brief);
  const story=$('story');
  story.replaceChildren();
- for(const line of [status,...notes]){
+ for(const line of [result.brief,...notes]){
    const row=document.createElement('span');
    row.textContent=line;
    if(/未実行|ずれた|カット|オフサイド|受け手なし/.test(line))row.className='interrupted';
    story.append(row);
  }
  $('log').innerHTML=buildLog(evs);
- result.summary=notes.concat(status).join('　／　');
+ result.summary=[result.brief,...notes].join('　／　');
 }
 // ---------- ターン確定 ----------
 function resolvePK(events, foulEv){
