@@ -95,6 +95,7 @@ const ko: Dict = {
   'title.resume_match': '복귀하기',
   'title.abandon_match': '기권하기',
   'title.preset_teams': '프리셋 팀',
+  'title.club120': '클럽 대국 · 120턴 NPC전 (일본어)',
   'title.shop': '상점',
   'title.collection': '컬렉션',
   'title.ranking': '랭킹',

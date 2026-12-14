@@ -94,6 +94,7 @@ const en: Dict = {
   'title.resume_match': 'Rejoin',
   'title.abandon_match': 'Forfeit',
   'title.preset_teams': 'Preset teams',
+  'title.club120': 'Club · 120 turns vs CPU (Japanese)',
   'title.shop': 'Shop',
   'title.collection': 'Collection',
   'title.ranking': 'Ranking',

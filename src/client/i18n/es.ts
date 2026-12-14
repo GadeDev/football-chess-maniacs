@@ -94,6 +94,7 @@ const es: Dict = {
   'title.resume_match': 'Reincorporarse',
   'title.abandon_match': 'Abandonar',
   'title.preset_teams': 'Equipos predefinidos',
+  'title.club120': 'Club · 120 turnos contra la CPU (japonés)',
   'title.shop': 'Tienda',
   'title.collection': 'Colección',
   'title.ranking': 'Clasificación',
