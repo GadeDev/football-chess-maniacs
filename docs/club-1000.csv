@@ -1,0 +1,1001 @@
+﻿ID,白,黒,前半開始,前半,100手終了,最終,シュート数,消極判定,得点手と陣営,白が引く場合,黒が引く場合
+0,adapter,idealist,home,3対1,4対1,4対1,14,21,9home 23home 30away 56home 90home,,
+1,idealist,adapter,home,0対0,0対0,1対1,14,22,101away 115home,0対0,0対0
+2,adapter,reverse,home,0対0,0対0,0対0,15,13,,0対1,0対0
+3,reverse,adapter,home,0対0,1対1,1対1,12,15,78away 97home,1対1,2対2
+4,adapter,central,home,1対0,1対1,2対1,15,19,38home 72away 117home,1対1,1対1
+5,central,adapter,home,1対0,1対0,1対0,8,17,21home,,
+6,adapter,wide,home,2対1,2対4,3対4,15,19,5home 24away 44home 71away 86away 96away 116home,,
+7,wide,adapter,home,1対2,1対3,2対4,16,31,11away 16home 21away 74away 110away 120home,,
+8,adapter,cautious,home,1対0,3対0,3対0,11,21,29home 78home 97home,,
+9,cautious,adapter,home,1対1,2対2,2対3,13,30,7home 23away 69home 88away 114away,2対2,2対3
+10,idealist,reverse,home,1対1,1対1,1対1,13,9,8home 48away,1対2,2対1
+11,reverse,idealist,home,1対1,2対2,3対3,15,25,5home 46away 80away 86home 109home 114away,3対2,3対2
+12,idealist,central,away,0対1,0対1,0対2,8,15,5away 115away,,
+13,central,idealist,away,0対0,1対0,1対0,11,8,77home,,
+14,idealist,wide,away,3対0,5対1,5対2,16,32,8home 32home 57home 83away 88home 93home 108away,,
+15,wide,idealist,away,0対2,0対3,1対3,19,11,34away 42away 72away 115home,,
+16,idealist,cautious,away,1対3,2対4,2対4,13,24,5away 29away 47home 52away 84home 91away,,
+17,cautious,idealist,away,1対0,2対0,3対0,10,18,21home 73home 106home,,
+18,reverse,central,away,0対3,1対3,1対3,6,19,29away 41away 60away 98home,,
+19,central,reverse,away,0対0,0対1,0対1,8,12,96away,,
+20,reverse,wide,away,1対2,3対2,4対2,15,36,19away 35home 49away 69home 75home 115home,,
+21,wide,reverse,away,2対3,2対3,2対3,14,22,7away 16away 38home 44away 49home,,
+22,reverse,cautious,away,2対1,3対2,3対2,15,18,13away 31home 42home 71home 95away,,
+23,cautious,reverse,away,1対1,2対1,2対1,17,27,44away 50home 88home,,
+24,central,wide,away,0対0,0対0,0対0,15,5,,0対0,1対0
+25,wide,central,away,0対2,1対2,1対2,6,12,5away 29away 97home,,
+26,central,cautious,away,1対0,1対0,1対0,8,17,19home,,
+27,cautious,central,away,0対0,0対2,1対2,9,23,83away 95away 105home,,
+28,wide,cautious,away,0対0,0対0,0対0,11,14,,0対0,0対0
+29,cautious,wide,away,1対2,2対4,4対4,17,32,5away 18away 23home 75home 89away 98away 107home 112home,,
+30,adapter,idealist,away,1対1,2対1,3対1,15,19,8away 13home 93home 116home,,
+31,idealist,adapter,away,1対0,2対0,3対1,19,21,17home 88home 103home 117away,,
+32,adapter,reverse,away,1対2,1対2,1対2,13,10,9away 27away 59home,,
+33,reverse,adapter,away,2対1,2対2,2対2,15,17,19home 42away 55home 83away,2対3,2対2
+34,adapter,central,home,1対0,1対0,1対0,9,13,5home,,
+35,central,adapter,home,0対0,0対1,0対1,6,18,65away,,
+36,adapter,wide,home,2対1,4対1,5対1,18,19,23home 34away 54home 92home 98home 120home,,
+37,wide,adapter,home,1対0,3対0,3対1,9,19,57home 72home 86home 101away,,
+38,adapter,cautious,home,2対0,2対1,3対1,14,27,31home 42home 76away 114home,,
+39,cautious,adapter,home,0対0,0対0,0対0,13,24,,0対0,0対0
+40,idealist,reverse,home,1対1,2対1,2対1,14,12,5home 55away 67home,,
+41,reverse,idealist,home,0対2,0対3,1対4,16,21,29away 58away 69away 105away 113home,,
+42,idealist,central,home,0対1,1対2,2対3,13,13,58away 79home 100away 107away 117home,,
+43,central,idealist,home,0対0,0対0,1対0,15,20,111home,0対1,0対1
+44,idealist,wide,home,2対1,2対2,2対2,16,30,23away 49home 58home 88away,2対2,2対2
+45,wide,idealist,home,1対0,2対0,3対1,12,19,35home 98home 105home 110away,,
+46,idealist,cautious,home,1対0,2対1,3対1,10,28,5home 70home 82away 119home,,
+47,cautious,idealist,home,0対1,0対2,1対3,20,14,9away 74away 109away 118home,,
+48,reverse,central,home,2対0,2対3,2対5,17,24,44home 60home 66away 83away 88away 113away 118away,,
+49,central,reverse,home,3対0,3対0,3対0,18,9,5home 25home 47home,,
+50,reverse,wide,home,0対2,0対3,0対4,14,29,23away 40away 65away 107away,,
+51,wide,reverse,home,1対0,1対1,1対1,13,9,19home 76away,1対1,1対1
+52,reverse,cautious,home,2対1,2対2,2対3,15,16,8away 15home 50home 76away 101away,2対2,2対2
+53,cautious,reverse,home,0対0,1対1,1対1,12,14,83away 99home,1対1,1対1
+54,central,wide,home,1対2,2対3,2対3,13,27,34away 39home 44away 68away 87home,,
+55,wide,central,home,2対0,2対2,2対2,17,15,16home 38home 74away 82away,2対4,2対2
+56,central,cautious,home,0対0,0対1,1対2,11,9,92away 101home 118away,,
+57,cautious,central,away,1対0,1対2,1対2,8,15,40home 75away 84away,,
+58,wide,cautious,away,1対2,2対4,2対5,15,39,8away 28away 36home 74away 79home 100away 112away,,
+59,cautious,wide,away,1対2,3対2,3対2,10,24,23away 35home 52away 76home 97home,,
+60,adapter,idealist,away,3対0,3対0,4対0,9,27,5home 37home 60home 105home,,
+61,idealist,adapter,away,2対1,2対2,2対2,11,21,17away 29home 42home 74away,3対2,2対2
+62,adapter,reverse,away,1対1,1対1,2対1,8,12,47away 55home 112home,1対1,1対1
+63,reverse,adapter,away,0対1,0対1,0対2,19,15,35away 111away,,
+64,adapter,central,away,0対0,0対0,0対0,12,10,,0対0,0対0
+65,central,adapter,away,0対0,1対0,1対0,11,17,99home,,
+66,adapter,wide,away,1対1,2対2,2対2,7,19,32away 52home 78away 96home,2対3,3対2
+67,wide,adapter,away,1対1,1対1,1対1,9,8,8home 35away,1対1,2対1
+68,adapter,cautious,away,1対1,2対1,2対1,14,14,14home 41away 82home,,
+69,cautious,adapter,away,1対1,2対1,3対2,16,30,31away 45home 78home 105home 114away,,
+70,idealist,reverse,away,0対0,0対0,1対0,12,27,101home,0対1,0対0
+71,reverse,idealist,away,2対0,4対0,4対0,21,19,44home 56home 77home 94home,,
+72,idealist,central,away,0対1,0対1,1対1,5,15,9away 118home,,
+73,central,idealist,away,1対1,1対1,1対1,14,12,21home 58away,1対3,1対1
+74,idealist,wide,away,1対0,3対0,3対0,19,19,29home 82home 87home,,
+75,wide,idealist,away,1対1,1対2,2対2,19,14,35home 51away 87away 105home,,
+76,idealist,cautious,away,1対0,2対1,2対2,11,18,60home 65home 90away 116away,,
+77,cautious,idealist,away,2対4,2対5,2対5,12,26,5away 25home 30away 38away 43home 48away 94away,,
+78,reverse,central,away,1対2,1対2,1対2,11,10,21away 26away 58home,,
+79,central,reverse,away,1対0,2対0,2対0,7,13,12home 80home,,
+80,reverse,wide,home,1対1,1対1,1対2,8,15,17home 23away 102away,1対2,2対1
+81,wide,reverse,home,1対1,1対1,1対2,18,20,28away 41home 108away,1対2,1対1
+82,reverse,cautious,home,1対0,1対0,1対0,7,20,32home,,
+83,cautious,reverse,home,0対2,1対3,1対3,13,21,22away 38away 87away 98home,,
+84,central,wide,home,3対1,4対3,5対3,19,34,5home 10home 39away 44home 79home 87away 95away 115home,,
+85,wide,central,home,1対1,1対1,1対1,10,15,44home 53away,1対1,1対1
+86,central,cautious,home,1対1,1対1,1対1,9,14,15away 60home,1対1,3対1
+87,cautious,central,home,0対0,0対0,1対0,6,10,117home,0対0,1対0
+88,wide,cautious,home,1対0,2対1,2対1,11,15,53home 81away 86home,,
+89,cautious,wide,home,1対1,1対1,1対2,16,19,33home 40away 104away,1対2,1対1
+90,adapter,idealist,home,3対1,3対1,4対1,14,22,10home 21home 29home 37away 102home,,
+91,idealist,adapter,home,0対3,2対3,3対3,19,31,25away 37away 55away 74home 99home 119home,,
+92,adapter,reverse,home,0対0,1対2,1対2,11,12,72home 78away 91away,,
+93,reverse,adapter,home,1対0,1対0,2対0,9,17,9home 111home,,
+94,adapter,central,home,2対0,2対1,3対1,11,26,5home 35home 85away 115home,,
+95,central,adapter,home,1対0,1対1,1対1,6,10,38home 87away,1対1,1対1
+96,adapter,wide,home,2対0,3対1,4対1,14,23,10home 41home 69home 87away 103home,,
+97,wide,adapter,home,2対3,4対3,4対4,18,31,6away 11home 19home 25away 43away 68home 74home 105away,,
+98,adapter,cautious,home,0対0,1対2,1対2,13,15,73home 78away 94away,,
+99,cautious,adapter,home,0対3,1対4,1対4,14,23,18away 42away 55away 78away 89home,,
+100,idealist,reverse,home,2対1,2対1,2対1,16,15,7home 53away 58home,,
+101,reverse,idealist,home,0対0,2対1,2対2,14,22,70home 92away 99home 111away,,
+102,idealist,central,home,2対1,2対2,2対2,17,26,19home 24away 51home 90away,2対3,3対2
+103,central,idealist,away,0対0,0対1,1対1,9,21,88away 112home,,
+104,idealist,wide,away,1対1,2対2,3対3,17,22,23away 60home 67away 72home 112away 119home,2対3,2対2
+105,wide,idealist,away,0対1,0対1,0対1,9,6,8away,,
+106,idealist,cautious,away,0対0,0対1,0対1,15,18,96away,,
+107,cautious,idealist,away,1対2,4対2,5対3,20,28,7away 25away 50home 67home 73home 91home 111away 117home,,
+108,reverse,central,away,1対2,3対2,5対3,14,33,13away 36home 58away 67home 83home 104home 112home 117away,,
+109,central,reverse,away,0対2,2対2,2対2,21,17,13away 33away 73home 92home,2対3,2対2
+110,reverse,wide,away,1対1,1対2,2対2,15,17,10away 39home 92away 117home,,
+111,wide,reverse,away,1対1,2対1,4対1,17,25,5away 27home 73home 114home 120home,,
+112,reverse,cautious,away,2対0,2対0,2対0,10,12,30home 42home,,
+113,cautious,reverse,away,1対0,2対1,2対1,16,22,26home 69away 87home,,
+114,central,wide,away,1対0,2対1,3対1,14,15,28home 85home 96away 104home,,
+115,wide,central,away,0対3,1対3,1対3,10,21,17away 40away 52away 79home,,
+116,central,cautious,away,0対0,0対0,0対1,3,9,104away,0対1,0対0
+117,cautious,central,away,0対0,0対2,1対2,9,21,65away 73away 114home,,
+118,wide,cautious,away,2対1,3対1,3対1,18,21,15home 28home 48away 66home,,
+119,cautious,wide,away,1対0,3対0,3対1,14,21,22home 67home 83home 108away,,
+120,adapter,idealist,away,1対1,2対1,3対1,19,17,42home 54away 94home 106home,,
+121,idealist,adapter,away,0対1,2対2,2対2,16,27,24away 69home 87away 93home,2対2,2対2
+122,adapter,reverse,away,0対1,0対2,0対3,13,16,43away 93away 114away,,
+123,reverse,adapter,away,1対2,1対3,2対3,12,28,5away 27away 56home 99away 107home,,
+124,adapter,central,away,0対1,2対1,2対1,8,17,17away 68home 85home,,
+125,central,adapter,away,1対1,1対1,1対1,13,15,8home 20away,1対1,2対2
+126,adapter,wide,home,1対1,1対1,1対2,12,18,41home 46away 106away,2対2,2対1
+127,wide,adapter,home,2対5,2対6,2対7,16,31,6away 11away 16away 21away 37home 52away 57home 65away 111away,,
+128,adapter,cautious,home,1対2,2対2,2対2,15,25,19home 33away 43away 66home,2対3,2対2
+129,cautious,adapter,home,1対0,1対1,1対1,12,14,10home 89away,1対2,2対1
+130,idealist,reverse,home,0対2,1対3,2対3,18,16,29away 37away 78away 89home 116home,,
+131,reverse,idealist,home,1対2,1対3,1対3,13,14,16away 46away 51home 93away,,
+132,idealist,central,home,1対0,1対0,2対0,10,14,53home 108home,,
+133,central,idealist,home,1対0,1対0,1対0,14,17,5home,,
+134,idealist,wide,home,1対1,3対1,4対2,17,28,10home 53away 65home 99home 104away 110home,,
+135,wide,idealist,home,1対2,2対2,4対4,20,30,24away 47home 52away 82home 101home 106away 115home 120away,2対2,2対2
+136,idealist,cautious,home,1対0,2対0,2対0,13,13,10home 90home,,
+137,cautious,idealist,home,1対1,2対2,2対3,15,21,38home 49away 65away 76home 101away,2対3,2対2
+138,reverse,central,home,0対0,1対0,1対0,8,13,93home,,
+139,central,reverse,home,1対1,2対2,2対3,12,27,30away 35home 89away 94home 107away,2対2,2対2
+140,reverse,wide,home,1対1,1対2,1対3,11,15,8away 13home 99away 104away,,
+141,wide,reverse,home,1対0,1対0,1対0,13,14,39home,,
+142,reverse,cautious,home,1対1,1対2,1対2,12,16,36home 53away 93away,,
+143,cautious,reverse,home,2対1,3対1,3対1,16,19,27away 34home 51home 84home,,
+144,central,wide,home,1対1,1対2,2対2,12,13,5home 46away 95away 115home,,
+145,wide,central,home,1対2,2対3,2対3,15,31,23home 41away 59away 66away 76home,,
+146,central,cautious,home,2対0,3対1,3対1,11,20,10home 23home 65away 72home,,
+147,cautious,central,home,1対2,2対2,2対2,12,24,21away 46home 53away 72home,2対3,3対3
+148,wide,cautious,home,2対0,3対0,3対0,14,24,12home 37home 87home,,
+149,cautious,wide,away,0対1,1対3,1対3,13,25,17away 65home 70away 81away,,
+150,adapter,idealist,away,0対0,1対1,1対1,10,18,69away 97home,1対1,1対1
+151,idealist,adapter,away,0対2,2対2,2対2,14,24,7away 32away 76home 89home,2対2,2対2
+152,adapter,reverse,away,1対1,2対1,2対1,7,18,38away 43home 73home,,
+153,reverse,adapter,away,1対4,1対5,1対5,16,23,7away 27away 32home 41away 49away 75away,,
+154,adapter,central,away,0対0,1対1,1対1,9,10,65home 95away,1対2,2対1
+155,central,adapter,away,0対2,1対2,1対2,8,14,17away 28away 74home,,
+156,adapter,wide,away,1対0,1対0,2対0,15,12,47home 107home,,
+157,wide,adapter,away,2対2,2対4,2対4,20,24,7away 21home 47home 52away 79away 96away,,
+158,adapter,cautious,away,0対2,1対2,1対2,14,18,8away 55away 66home,,
+159,cautious,adapter,away,4対0,4対1,5対1,18,21,6home 30home 44home 57home 73away 103home,,
+160,idealist,reverse,away,2対3,2対3,2対3,19,21,12away 18home 47away 52home 57away,,
+161,reverse,idealist,away,0対1,2対1,2対3,17,28,32away 91home 96home 107away 113away,,
+162,idealist,central,away,1対1,1対2,1対3,20,15,25away 30home 92away 115away,,
+163,central,idealist,away,0対0,1対0,2対0,9,7,65home 109home,,
+164,idealist,wide,away,2対0,3対1,4対1,13,30,5home 12home 71home 86away 104home,,
+165,wide,idealist,away,0対1,0対2,1対2,21,19,28away 78away 102home,,
+166,idealist,cautious,away,0対0,1対2,2対2,14,27,85home 93away 98away 103home,,
+167,cautious,idealist,away,0対1,1対1,1対1,8,18,20away 70home,1対1,1対1
+168,reverse,central,away,1対0,1対0,1対0,9,9,15home,,
+169,central,reverse,away,0対0,2対0,2対0,8,13,65home 77home,,
+170,reverse,wide,away,0対1,0対2,0対3,15,24,41away 92away 108away,,
+171,wide,reverse,away,1対2,1対2,1対2,9,18,6away 34home 58away,,
+172,reverse,cautious,home,1対1,1対2,1対2,10,32,45home 51away 83away,,
+173,cautious,reverse,home,0対2,0対3,1対4,12,29,47away 53away 74away 106home 111away,,
+174,central,wide,home,2対2,2対2,2対2,14,23,8home 14home 35away 57away,2対2,3対2
+175,wide,central,home,2対1,2対1,2対1,12,16,5home 15home 23away,,
+176,central,cautious,home,1対0,1対1,1対1,10,12,8home 100away,1対1,1対1
+177,cautious,central,home,1対1,1対1,1対2,7,18,21home 40away 116away,1対2,2対1
+178,wide,cautious,home,2対1,2対1,2対1,16,17,8home 17home 44away,,
+179,cautious,wide,home,2対1,2対1,2対2,15,18,5home 22away 31home 114away,,
+180,adapter,idealist,home,0対2,2対2,2対2,13,18,11away 21away 74home 95home,2対2,3対2
+181,idealist,adapter,home,1対1,3対2,4対2,14,28,14away 38home 67away 72home 91home 110home,,
+182,adapter,reverse,home,1対2,2対2,2対4,16,24,15home 24away 57away 82home 108away 118away,2対3,3対2
+183,reverse,adapter,home,1対3,1対3,1対4,15,18,5home 34away 42away 56away 104away,,
+184,adapter,central,home,1対2,2対3,2対3,12,21,23home 28away 41away 73home 79away,,
+185,central,adapter,home,1対0,1対1,2対1,11,20,5home 92away 107home,2対1,1対1
+186,adapter,wide,home,3対2,4対2,5対2,19,31,25home 30away 47home 53home 60away 74home 111home,,
+187,wide,adapter,home,1対1,3対2,3対2,18,24,15home 54away 67home 76away 81home,,
+188,adapter,cautious,home,0対1,0対1,0対2,15,15,11away 118away,,
+189,cautious,adapter,home,1対1,1対4,2対4,14,33,34away 55home 69away 78away 91away 105home,,
+190,idealist,reverse,home,1対3,2対3,2対3,14,28,5home 24away 31away 47away 93home,,
+191,reverse,idealist,home,0対1,1対1,2対1,15,17,8away 92home 105home,2対1,1対1
+192,idealist,central,home,0対0,1対1,1対1,7,12,65away 86home,1対2,1対1
+193,central,idealist,home,1対0,1対0,1対0,11,18,7home,,
+194,idealist,wide,home,0対1,1対3,1対3,12,21,41away 65away 74home 83away,,
+195,wide,idealist,away,3対1,4対2,4対2,16,27,21home 29away 35home 59home 65home 100away,,
+196,idealist,cautious,away,0対3,0対6,1対6,15,25,10away 21away 44away 65away 79away 86away 112home,,
+197,cautious,idealist,away,2対0,2対0,2対0,6,14,26home 47home,,
+198,reverse,central,away,1対0,1対1,1対2,8,24,39home 86away 112away,1対2,2対2
+199,central,reverse,away,0対0,0対0,1対0,7,21,102home,1対1,1対0
+200,reverse,wide,away,1対2,2対2,2対3,15,17,20away 28home 33away 65home 119away,2対3,2対2
+201,wide,reverse,away,2対4,2対4,3対5,17,25,5away 13home 21away 36away 43home 60away 101home 118away,,
+202,reverse,cautious,away,0対1,2対2,2対2,11,13,36away 86away 91home 99home,2対2,3対2
+203,cautious,reverse,away,1対0,2対0,2対0,15,13,16home 72home,,
+204,central,wide,away,2対0,3対0,3対1,16,23,48home 56home 69home 116away,,
+205,wide,central,away,0対1,0対2,1対2,10,22,15away 91away 111home,,
+206,central,cautious,away,0対0,1対1,1対2,14,15,65home 89away 102away,1対2,1対2
+207,cautious,central,away,1対1,1対2,2対2,9,21,11home 48away 74away 115home,,
+208,wide,cautious,away,2対2,3対4,3対4,16,16,14home 32home 37away 53away 83away 88away 98home,,
+209,cautious,wide,away,0対1,1対2,1対2,11,19,40away 65away 87home,,
+210,adapter,idealist,away,1対0,2対0,3対0,15,24,43home 90home 117home,,
+211,idealist,adapter,away,1対1,1対3,1対4,11,21,9home 30away 71away 87away 102away,,
+212,adapter,reverse,away,0対1,1対2,2対2,9,21,6away 83away 99home 109home,,
+213,reverse,adapter,away,1対1,2対2,2対2,16,22,27away 57home 66home 93away,2対2,2対2
+214,adapter,central,away,0対1,0対1,0対1,11,9,10away,,
+215,central,adapter,away,3対0,3対1,3対1,13,20,10home 22home 30home 98away,,
+216,adapter,wide,away,0対0,1対0,1対1,12,14,69home 104away,,
+217,wide,adapter,away,1対1,1対1,2対1,9,15,18away 57home 114home,1対1,1対1
+218,adapter,cautious,home,1対1,1対1,2対1,14,12,15home 48away 112home,2対2,1対1
+219,cautious,adapter,home,2対0,3対1,3対3,10,28,39home 49home 76away 92home 109away 117away,,
+220,idealist,reverse,home,1対2,1対3,1対4,19,27,29away 34home 60away 76away 118away,,
+221,reverse,idealist,home,2対4,3対5,3対5,17,31,5home 30away 40away 45home 50away 57away 80away 90home,,
+222,idealist,central,home,1対3,2対5,2対5,17,26,8away 35home 40away 53away 65away 79home 96away,,
+223,central,idealist,home,2対1,2対1,2対1,13,36,19home 43home 54away,,
+224,idealist,wide,home,1対1,2対3,2対3,14,16,14away 41home 67away 72away 90home,,
+225,wide,idealist,home,2対0,3対1,3対1,10,15,5home 27home 70away 86home,,
+226,idealist,cautious,home,1対1,1対1,1対1,11,10,37home 58away,1対1,1対1
+227,cautious,idealist,home,0対1,1対2,1対2,11,22,29away 86away 97home,,
+228,reverse,central,home,1対1,2対3,2対4,14,30,15home 20away 71away 76home 92away 102away,,
+229,central,reverse,home,1対0,1対0,1対0,10,14,8home,,
+230,reverse,wide,home,2対1,3対2,3対3,13,18,36home 43home 54away 69home 84away 119away,,
+231,wide,reverse,home,1対0,1対1,1対3,16,16,41home 82away 105away 114away,1対2,2対1
+232,reverse,cautious,home,2対1,2対3,2対3,15,31,17home 37away 59home 66away 73away,,
+233,cautious,reverse,home,1対1,1対1,1対2,13,27,23home 35away 113away,1対1,1対1
+234,central,wide,home,0対0,1対1,1対1,7,14,65away 95home,2対1,1対1
+235,wide,central,home,1対0,1対1,1対2,9,44,47home 89away 109away,1対2,2対1
+236,central,cautious,home,1対0,1対1,1対1,11,16,29home 91away,1対1,1対1
+237,cautious,central,home,0対0,1対0,1対0,13,18,71home,,
+238,wide,cautious,home,1対1,1対1,1対2,14,26,28home 56away 117away,1対1,1対1
+239,cautious,wide,home,0対0,0対0,0対1,10,16,109away,0対0,0対0
+240,adapter,idealist,home,1対1,1対2,1対2,8,17,6home 13away 92away,,
+241,idealist,adapter,away,1対2,2対2,2対2,11,18,5away 24home 51away 86home,2対2,3対2
+242,adapter,reverse,away,1対1,3対1,3対2,7,20,24away 36home 73home 85home 110away,,
+243,reverse,adapter,away,0対0,1対1,1対1,13,18,69home 95away,1対1,1対1
+244,adapter,central,away,0対2,1対3,2対4,14,21,20away 58away 91home 98away 104away 115home,,
+245,central,adapter,away,0対1,0対1,0対1,3,13,54away,,
+246,adapter,wide,away,1対1,1対1,1対1,11,10,42home 55away,1対2,1対1
+247,wide,adapter,away,3対1,4対2,4対2,17,26,6home 16home 29away 34home 85away 100home,,
+248,adapter,cautious,away,0対0,1対0,1対0,4,16,81home,,
+249,cautious,adapter,away,1対0,1対1,1対1,9,14,51home 85away,1対1,1対1
+250,idealist,reverse,away,0対1,1対1,1対1,11,19,50away 83home,1対2,1対1
+251,reverse,idealist,away,1対0,1対0,1対0,8,17,30home,,
+252,idealist,central,away,0対1,0対2,0対3,8,14,43away 97away 118away,,
+253,central,idealist,away,1対0,2対0,2対0,13,22,15home 86home,,
+254,idealist,wide,away,3対0,3対1,3対1,10,16,6home 47home 55home 72away,,
+255,wide,idealist,away,1対1,1対1,1対1,9,24,16away 23home,2対1,2対1
+256,idealist,cautious,away,1対3,2対4,2対4,12,22,24away 44away 49home 54away 75away 96home,,
+257,cautious,idealist,away,1対0,1対1,1対1,12,7,15home 72away,1対1,1対1
+258,reverse,central,away,0対1,1対2,1対2,10,16,53away 71home 79away,,
+259,central,reverse,away,0対0,0対1,1対1,6,16,99away 110home,,
+260,reverse,wide,away,1対2,2対3,2対4,13,19,41away 46home 54away 67home 84away 117away,,
+261,wide,reverse,away,2対1,3対1,3対1,14,28,5home 13away 51home 87home,,
+262,reverse,cautious,away,0対1,1対2,1対2,14,25,29away 80home 96away,,
+263,cautious,reverse,away,2対2,2対2,3対2,18,15,15home 31away 36home 55away 101home,2対2,3対2
+264,central,wide,home,2対1,2対1,2対1,10,16,8home 21away 31home,,
+265,wide,central,home,0対1,1対2,2対3,15,29,36away 84away 89home 106home 111away,,
+266,central,cautious,home,2対2,2対3,2対3,13,26,22home 29away 41home 46away 78away,,
+267,cautious,central,home,1対0,1対1,1対1,6,14,58home 99away,1対1,1対1
+268,wide,cautious,home,2対0,2対1,2対1,16,23,27home 45home 82away,,
+269,cautious,wide,home,1対0,1対1,1対1,18,12,15home 76away,1対1,2対1
+270,adapter,idealist,home,0対0,0対0,0対1,9,17,118away,0対0,0対0
+271,idealist,adapter,home,1対0,1対0,1対0,12,9,16home,,
+272,adapter,reverse,home,2対2,2対2,3対2,15,26,24away 49home 55home 60away 101home,2対2,3対2
+273,reverse,adapter,home,1対1,1対1,1対1,6,14,12home 17away,2対1,1対1
+274,adapter,central,home,0対0,1対1,1対1,14,14,65away 76home,1対2,2対1
+275,central,adapter,home,2対0,3対0,3対0,10,20,17home 38home 93home,,
+276,adapter,wide,home,0対1,1対2,2対3,12,24,18away 70home 89away 109away 114home,,
+277,wide,adapter,home,0対2,0対2,0対3,10,11,19away 43away 104away,,
+278,adapter,cautious,home,1対1,1対2,1対2,10,15,42away 60home 88away,,
+279,cautious,adapter,home,0対1,0対1,0対1,12,11,11away,,
+280,idealist,reverse,home,2対2,2対3,3対4,19,23,11home 21away 50home 60away 78away 102home 112away,,
+281,reverse,idealist,home,1対1,1対2,1対3,14,16,23home 49away 98away 105away,,
+282,idealist,central,home,0対0,0対0,0対1,7,8,109away,0対0,1対0
+283,central,idealist,home,1対0,2対2,2対2,12,23,29home 68away 80home 85away,2対2,2対2
+284,idealist,wide,home,0対0,0対2,0対2,10,16,75away 81away,,
+285,wide,idealist,home,0対2,0対3,0対3,12,11,6away 18away 99away,,
+286,idealist,cautious,away,1対2,2対2,2対2,11,32,12away 27away 43home 97home,2対3,4対2
+287,cautious,idealist,away,1対3,1対4,1対5,21,37,5away 30away 35away 49home 88away 112away,,
+288,reverse,central,away,1対0,2対0,2対0,15,19,19home 90home,,
+289,central,reverse,away,2対0,4対0,4対1,13,32,7home 47home 66home 82home 105away,,
+290,reverse,wide,away,0対0,0対1,1対1,23,6,76away 104home,,
+291,wide,reverse,away,1対1,1対2,1対3,17,21,13away 45home 68away 108away,,
+292,reverse,cautious,away,1対1,1対1,2対1,11,23,6home 27away 106home,1対1,2対1
+293,cautious,reverse,away,0対0,2対1,3対1,12,14,76home 91home 100away 117home,,
+294,central,wide,away,1対0,1対0,1対0,8,14,30home,,
+295,wide,central,away,1対0,3対1,4対1,9,27,40home 65home 73home 81away 112home,,
+296,central,cautious,away,2対0,3対0,3対0,11,29,21home 31home 72home,,
+297,cautious,central,away,0対3,0対4,0対4,9,25,19away 28away 35away 97away,,
+298,wide,cautious,away,2対2,2対3,2対3,8,27,7away 20away 36home 42home 83away,,
+299,cautious,wide,away,0対0,1対0,1対1,10,15,67home 102away,,
+300,adapter,idealist,away,0対1,1対1,1対1,12,19,53away 88home,2対1,2対1
+301,idealist,adapter,away,2対1,2対1,3対1,17,32,18home 28home 36away 105home,,
+302,adapter,reverse,away,0対1,0対1,1対1,13,15,39away 118home,,
+303,reverse,adapter,away,0対0,0対0,0対0,10,10,,0対2,0対0
+304,adapter,central,away,0対0,0対0,0対0,9,11,,0対2,0対0
+305,central,adapter,away,1対0,1対1,1対1,8,13,50home 98away,1対2,1対1
+306,adapter,wide,away,0対0,1対1,1対1,7,11,81home 87away,1対2,2対2
+307,wide,adapter,away,0対0,1対0,1対0,13,12,80home,,
+308,adapter,cautious,away,2対1,2対1,2対2,15,21,12away 23home 29home 107away,,
+309,cautious,adapter,home,1対0,1対1,2対1,12,21,24home 86away 103home,1対1,1対1
+310,idealist,reverse,home,4対1,4対2,4対2,17,22,17home 25home 34away 45home 54home 74away,,
+311,reverse,idealist,home,1対2,1対3,1対3,15,13,44home 55away 60away 88away,,
+312,idealist,central,home,0対1,1対2,2対2,17,30,15away 83home 93away 106home,,
+313,central,idealist,home,2対1,3対2,3対2,12,15,10away 48home 55home 74home 88away,,
+314,idealist,wide,home,2対0,2対1,2対1,12,16,52home 57home 81away,,
+315,wide,idealist,home,2対0,2対0,2対0,11,26,36home 53home,,
+316,idealist,cautious,home,0対0,0対0,0対0,5,14,,0対1,0対0
+317,cautious,idealist,home,0対1,0対2,1対2,19,12,31away 75away 102home,,
+318,reverse,central,home,3対1,3対2,4対2,10,26,16home 31home 42away 52home 66away 116home,,
+319,central,reverse,home,0対1,0対2,1対2,12,20,45away 95away 105home,,
+320,reverse,wide,home,1対0,1対1,1対1,13,13,14home 91away,1対1,1対1
+321,wide,reverse,home,2対1,4対3,4対3,15,32,6away 25home 57home 65away 85home 90away 97home,,
+322,reverse,cautious,home,1対2,1対2,1対2,19,10,10home 35away 45away,,
+323,cautious,reverse,home,0対1,0対1,0対1,11,14,37away,,
+324,central,wide,home,0対2,1対2,2対2,10,15,35away 58away 73home 113home,,
+325,wide,central,home,0対2,1対2,1対3,10,16,37away 45away 96home 114away,,
+326,central,cautious,home,2対0,2対1,2対2,8,19,26home 44home 87away 110away,,
+327,cautious,central,home,1対0,2対2,2対3,13,16,23home 72away 83away 93home 110away,2対3,2対2
+328,wide,cautious,home,2対0,2対0,2対1,12,17,8home 22home 120away,,
+329,cautious,wide,home,2対0,4対0,6対1,16,27,23home 33home 72home 80home 101home 108home 116away,,
+330,adapter,idealist,home,2対0,4対1,5対2,20,27,8home 20home 67home 72home 96away 102home 112away,,
+331,idealist,adapter,home,0対1,1対2,1対2,16,10,32away 88home 93away,,
+332,adapter,reverse,away,0対1,1対1,1対1,7,18,30away 91home,2対1,2対1
+333,reverse,adapter,away,0対3,0対3,0対4,14,15,9away 36away 50away 102away,,
+334,adapter,central,away,1対1,1対1,1対1,10,20,7away 12home,1対1,2対1
+335,central,adapter,away,0対1,0対1,0対1,12,17,60away,,
+336,adapter,wide,away,1対2,2対2,3対2,12,24,11away 16home 59away 65home 115home,2対2,2対2
+337,wide,adapter,away,2対0,2対0,3対0,9,18,16home 55home 115home,,
+338,adapter,cautious,away,0対1,1対1,1対2,7,22,39away 90home 118away,2対1,1対1
+339,cautious,adapter,away,3対0,3対1,4対1,13,27,30home 40home 49home 72away 118home,,
+340,idealist,reverse,away,4対1,5対1,7対1,17,30,14away 19home 29home 43home 50home 86home 112home 117home,,
+341,reverse,idealist,away,0対0,0対0,0対1,10,21,105away,0対1,1対1
+342,idealist,central,away,0対1,0対3,0対3,10,38,30away 84away 94away,,
+343,central,idealist,away,0対1,1対1,1対2,9,21,35away 71home 107away,1対1,1対1
+344,idealist,wide,away,1対0,2対0,2対0,13,16,50home 92home,,
+345,wide,idealist,away,2対1,3対2,4対2,18,29,40away 46home 52home 89home 98away 111home,,
+346,idealist,cautious,away,2対1,2対2,2対2,18,31,31home 49home 54away 74away,3対3,4対2
+347,cautious,idealist,away,3対0,4対1,4対1,15,23,13home 22home 32home 82away 87home,,
+348,reverse,central,away,1対1,1対1,1対1,9,15,50away 56home,1対1,1対1
+349,central,reverse,away,0対1,0対1,0対1,9,24,38away,,
+350,reverse,wide,away,3対0,5対0,5対1,24,25,30home 36home 60home 70home 91home 118away,,
+351,wide,reverse,away,0対0,0対1,0対1,10,13,85away,,
+352,reverse,cautious,away,1対1,2対1,2対3,12,15,22away 60home 66home 102away 118away,,
+353,cautious,reverse,away,0対1,0対2,1対2,10,13,24away 70away 104home,,
+354,central,wide,away,0対1,1対1,1対1,10,20,52away 74home,1対3,1対1
+355,wide,central,home,1対1,1対1,2対1,11,30,17home 22away 109home,1対1,3対1
+356,central,cautious,home,2対1,2対2,2対2,13,24,9home 21home 42away 100away,3対2,4対2
+357,cautious,central,home,1対1,2対1,2対1,13,19,29away 59home 76home,,
+358,wide,cautious,home,1対3,2対3,2対3,15,26,11home 24away 47away 52away 91home,,
+359,cautious,wide,home,1対1,1対1,2対1,16,23,9home 33away 105home,1対1,2対1
+360,adapter,idealist,home,1対0,2対0,2対0,11,22,31home 89home,,
+361,idealist,adapter,home,0対1,0対3,1対3,17,15,20away 81away 97away 104home,,
+362,adapter,reverse,home,3対0,5対0,6対1,18,22,7home 27home 43home 74home 85home 112away 117home,,
+363,reverse,adapter,home,1対1,1対2,1対2,9,18,34away 39home 76away,,
+364,adapter,central,home,0対0,0対1,0対1,10,26,94away,,
+365,central,adapter,home,1対1,2対2,2対3,13,36,28away 43home 77away 91home 120away,2対3,2対2
+366,adapter,wide,home,1対1,1対2,1対4,17,14,19home 45away 65away 101away 109away,,
+367,wide,adapter,home,2対1,2対2,2対2,9,23,25home 30away 35home 76away,2対3,2対2
+368,adapter,cautious,home,1対2,1対2,1対3,13,16,24away 40away 47home 117away,,
+369,cautious,adapter,home,0対0,1対0,1対0,8,13,82home,,
+370,idealist,reverse,home,1対2,1対3,1対3,14,23,13home 26away 57away 85away,,
+371,reverse,idealist,home,1対1,2対3,2対4,18,24,16home 60away 84away 89away 96home 113away,,
+372,idealist,central,home,0対1,0対1,0対2,11,11,29away 115away,,
+373,central,idealist,home,1対0,1対0,1対0,8,8,6home,,
+374,idealist,wide,home,1対2,2対3,3対3,18,41,5home 17away 52away 68home 90away 114home,,
+375,wide,idealist,home,1対1,1対1,1対1,15,16,41home 48away,1対1,1対1
+376,idealist,cautious,home,1対0,2対3,2対4,18,21,5home 68away 77away 92home 98away 107away,,
+377,cautious,idealist,home,2対0,2対0,2対0,15,17,18home 31home,,
+378,reverse,central,away,2対0,3対2,3対2,9,16,23home 32home 73home 78away 95away,,
+379,central,reverse,away,0対0,0対0,1対1,12,24,111away 120home,0対1,0対0
+380,reverse,wide,away,0対1,0対2,1対3,16,18,50away 89away 105home 119away,,
+381,wide,reverse,away,1対1,2対1,2対2,14,29,36away 53home 90home 109away,,
+382,reverse,cautious,away,0対1,0対1,0対1,10,16,21away,,
+383,cautious,reverse,away,2対1,2対1,2対1,14,19,20away 47home 57home,,
+384,central,wide,away,2対0,2対0,3対0,12,20,18home 30home 102home,,
+385,wide,central,away,1対1,2対1,2対2,15,28,11away 52home 97home 109away,,
+386,central,cautious,away,1対1,1対2,1対2,11,22,26away 31home 83away,,
+387,cautious,central,away,1対1,2対2,2対3,11,20,17home 56away 91away 96home 104away,2対3,2対4
+388,wide,cautious,away,0対1,1対1,1対2,8,23,8away 84home 104away,1対2,1対2
+389,cautious,wide,away,1対1,3対1,3対1,12,16,13away 18home 69home 85home,,
+390,adapter,idealist,away,1対2,1対2,1対2,7,20,14away 35away 49home,,
+391,idealist,adapter,away,0対2,1対3,2対4,19,24,7away 59away 65home 97away 106away 118home,,
+392,adapter,reverse,away,1対1,2対3,3対3,23,20,13away 19home 70away 87home 97away 115home,,
+393,reverse,adapter,away,1対2,1対3,1対3,7,26,45away 50home 55away 68away,,
+394,adapter,central,away,1対1,1対1,1対1,7,12,12away 17home,1対1,1対1
+395,central,adapter,away,0対1,0対2,0対2,12,16,32away 78away,,
+396,adapter,wide,away,1対2,2対3,4対3,19,27,15away 48home 53away 72home 81away 106home 111home,,
+397,wide,adapter,away,1対0,1対1,1対1,10,25,49home 83away,1対1,2対2
+398,adapter,cautious,away,1対1,1対2,1対3,15,34,16home 47away 82away 118away,,
+399,cautious,adapter,away,0対1,0対1,0対1,6,11,58away,,
+400,idealist,reverse,away,0対0,1対0,1対0,15,10,81home,,
+401,reverse,idealist,home,0対1,1対2,1対3,16,17,38away 69home 98away 120away,,
+402,idealist,central,home,0対0,1対1,1対2,9,16,77away 89home 103away,1対2,1対1
+403,central,idealist,home,1対2,2対3,2対3,12,29,5home 27away 56away 92home 97away,,
+404,idealist,wide,home,1対0,3対1,4対2,17,24,35home 65away 74home 82home 110away 119home,,
+405,wide,idealist,home,2対1,2対1,3対1,14,20,6away 47home 55home 106home,,
+406,idealist,cautious,home,0対2,0対3,0対5,13,22,5away 33away 89away 107away 112away,,
+407,cautious,idealist,home,0対1,0対2,1対2,9,21,50away 86away 107home,,
+408,reverse,central,home,1対0,1対1,1対1,8,15,51home 84away,2対2,2対1
+409,central,reverse,home,2対1,3対2,5対2,17,28,32home 37away 42home 77home 94away 103home 115home,,
+410,reverse,wide,home,0対1,1対1,1対2,9,15,42away 94home 106away,1対2,2対1
+411,wide,reverse,home,2対0,2対1,2対1,11,10,48home 60home 71away,,
+412,reverse,cautious,home,0対2,1対3,1対3,16,10,31away 37away 66home 97away,,
+413,cautious,reverse,home,1対3,1対4,1対4,19,18,9away 27away 37home 55away 77away,,
+414,central,wide,home,2対0,3対1,3対1,14,20,11home 58home 68home 88away,,
+415,wide,central,home,0対0,1対1,1対2,18,18,78home 98away 108away,1対2,1対1
+416,central,cautious,home,1対0,3対0,3対1,13,29,20home 80home 91home 110away,,
+417,cautious,central,home,0対0,0対0,0対1,5,8,101away,0対2,0対0
+418,wide,cautious,home,1対2,1対3,1対3,12,29,15home 39away 54away 73away,,
+419,cautious,wide,home,1対0,2対0,3対2,14,29,31home 83home 105away 110away 119home,,
+420,adapter,idealist,home,2対1,2対1,2対1,9,16,28home 34home 44away,,
+421,idealist,adapter,home,1対2,2対2,2対2,14,19,34away 42home 51away 88home,2対3,4対2
+422,adapter,reverse,home,2対1,4対1,5対1,13,24,27home 36away 42home 81home 99home 114home,,
+423,reverse,adapter,home,0対1,1対2,1対2,14,14,10away 68home 95away,,
+424,adapter,central,away,0対0,1対0,1対0,6,25,95home,,
+425,central,adapter,away,1対1,2対2,2対2,8,12,38away 51home 65home 74away,2対4,2対2
+426,adapter,wide,away,0対0,1対0,1対1,13,19,76home 113away,,
+427,wide,adapter,away,0対2,0対2,0対2,12,17,13away 44away,,
+428,adapter,cautious,away,0対1,1対2,1対2,7,18,8away 65home 83away,,
+429,cautious,adapter,away,1対2,1対2,1対2,11,26,20away 32away 45home,,
+430,idealist,reverse,away,0対0,1対1,2対2,13,21,86home 91away 102home 110away,2対2,1対1
+431,reverse,idealist,away,0対0,1対1,1対1,11,13,88home 96away,1対1,1対1
+432,idealist,central,away,0対1,0対2,0対2,12,15,10away 77away,,
+433,central,idealist,away,1対1,1対2,1対2,7,18,42away 51home 76away,,
+434,idealist,wide,away,0対0,3対1,3対1,12,27,66home 80away 91home 99home,,
+435,wide,idealist,away,3対1,3対1,3対1,16,26,7home 13home 23away 44home,,
+436,idealist,cautious,away,2対1,2対2,2対3,16,44,12home 46home 51away 70away 109away,2対2,2対3
+437,cautious,idealist,away,0対0,0対0,0対1,13,23,116away,0対1,0対0
+438,reverse,central,away,1対1,1対1,1対2,13,21,48home 58away 117away,1対1,1対1
+439,central,reverse,away,1対3,3対3,3対3,10,20,5away 31away 43away 52home 75home 85home,4対3,3対3
+440,reverse,wide,away,0対1,0対1,0対1,9,9,58away,,
+441,wide,reverse,away,1対1,2対1,3対1,11,18,20home 25away 96home 118home,,
+442,reverse,cautious,away,0対1,1対1,1対1,11,19,49away 74home,1対3,1対2
+443,cautious,reverse,away,1対0,3対0,3対1,17,25,60home 65home 96home 103away,,
+444,central,wide,away,1対0,1対1,3対1,15,23,8home 80away 111home 119home,1対2,2対1
+445,wide,central,away,0対0,0対1,0対2,12,17,87away 116away,,
+446,central,cautious,away,0対1,1対1,1対1,9,13,59away 93home,1対1,2対1
+447,cautious,central,home,1対1,2対2,2対2,12,22,8home 26away 94home 99away,2対3,3対2
+448,wide,cautious,home,1対1,2対1,2対1,14,20,20home 35away 100home,,
+449,cautious,wide,home,0対1,2対1,2対2,18,23,43away 66home 97home 120away,,
+450,adapter,idealist,home,2対0,3対0,3対0,12,19,32home 41home 75home,,
+451,idealist,adapter,home,0対1,0対1,0対2,16,13,15away 119away,,
+452,adapter,reverse,home,1対2,1対2,2対2,12,18,10home 47away 56away 107home,,
+453,reverse,adapter,home,1対2,1対2,1対3,10,22,9away 24home 29away 112away,,
+454,adapter,central,home,0対0,0対0,0対1,8,17,110away,0対1,0対0
+455,central,adapter,home,1対0,1対0,2対1,8,16,33home 104home 117away,,
+456,adapter,wide,home,1対1,1対3,1対3,10,23,27home 39away 68away 81away,,
+457,wide,adapter,home,1対1,4対1,4対2,15,34,18home 48away 75home 85home 96home 113away,,
+458,adapter,cautious,home,1対2,1対3,1対3,12,29,10away 15home 39away 70away,,
+459,cautious,adapter,home,0対1,1対1,1対1,6,13,50away 70home,2対1,2対2
+460,idealist,reverse,home,1対2,2対2,2対3,11,16,15home 20away 53away 89home 103away,2対3,2対2
+461,reverse,idealist,home,2対1,2対2,3対2,18,30,13home 27away 37home 91away 119home,3対2,3対2
+462,idealist,central,home,2対0,2対2,2対3,17,18,17home 37home 76away 89away 110away,2対3,2対2
+463,central,idealist,home,0対1,1対2,2対2,12,20,46away 75away 81home 109home,,
+464,idealist,wide,home,0対1,0対2,1対3,16,25,20away 65away 106home 114away,,
+465,wide,idealist,home,0対1,0対2,1対2,17,24,42away 65away 116home,,
+466,idealist,cautious,home,1対0,3対0,3対1,14,23,20home 81home 94home 109away,,
+467,cautious,idealist,home,1対1,2対1,4対1,14,31,8home 32away 74home 105home 116home,,
+468,reverse,central,home,0対1,0対2,1対2,11,15,16away 71away 101home,,
+469,central,reverse,home,0対0,0対1,0対1,6,17,84away,,
+470,reverse,wide,away,1対2,2対3,2対4,15,29,27away 41away 49home 76home 81away 108away,,
+471,wide,reverse,away,1対1,1対1,1対1,12,25,43away 55home,1対2,1対1
+472,reverse,cautious,away,0対2,1対2,2対2,11,13,15away 59away 83home 102home,,
+473,cautious,reverse,away,0対0,0対1,0対1,14,22,84away,,
+474,central,wide,away,2対0,2対0,2対0,12,10,20home 52home,,
+475,wide,central,away,0対2,0対2,0対2,7,21,44away 56away,,
+476,central,cautious,away,1対1,1対2,2対3,13,25,51away 56home 95away 109home 119away,,
+477,cautious,central,away,1対0,2対0,2対1,11,16,27home 94home 112away,,
+478,wide,cautious,away,1対0,1対1,1対1,12,20,44home 92away,1対1,1対1
+479,cautious,wide,away,1対0,3対1,4対1,11,27,46home 71away 87home 92home 105home,,
+480,adapter,idealist,away,2対0,2対0,2対1,17,19,14home 28home 113away,,
+481,idealist,adapter,away,0対2,1対2,1対2,14,15,30away 51away 98home,,
+482,adapter,reverse,away,1対0,1対0,1対0,8,15,22home,,
+483,reverse,adapter,away,1対1,2対1,3対2,19,22,11home 57away 80home 102home 117away,,
+484,adapter,central,away,0対0,0対0,1対1,9,12,101home 108away,1対0,1対0
+485,central,adapter,away,1対0,1対0,1対0,10,10,35home,,
+486,adapter,wide,away,2対1,4対1,4対1,16,17,23away 40home 48home 65home 83home,,
+487,wide,adapter,away,1対1,1対1,2対1,12,19,12away 55home 112home,1対2,2対1
+488,adapter,cautious,away,1対1,1対1,1対1,13,13,47away 52home,1対1,1対1
+489,cautious,adapter,away,2対0,2対0,2対0,10,23,35home 47home,,
+490,idealist,reverse,away,1対0,1対2,1対2,14,15,47home 89away 98away,,
+491,reverse,idealist,away,1対1,3対1,3対1,14,16,22away 43home 83home 93home,,
+492,idealist,central,away,1対2,3対3,3対3,15,35,11away 32away 55home 70home 84home 89away,3対3,4対3
+493,central,idealist,home,1対0,2対1,2対2,12,16,31home 92away 98home 117away,,
+494,idealist,wide,home,2対1,3対2,3対2,12,17,30home 35away 53home 74home 89away,,
+495,wide,idealist,home,0対0,1対0,1対0,9,13,68home,,
+496,idealist,cautious,home,2対2,2対3,2対3,13,26,9home 29away 36home 48away 96away,,
+497,cautious,idealist,home,1対1,2対2,3対2,11,19,16away 46home 77away 84home 116home,2対2,3対2
+498,reverse,central,home,1対1,1対2,2対3,9,24,31home 36away 66away 109home 114away,,
+499,central,reverse,home,1対0,2対1,3対1,15,15,41home 71away 89home 107home,,
+500,reverse,wide,home,1対0,2対2,2対3,15,32,5home 72away 86home 97away 106away,2対2,2対2
+501,wide,reverse,home,2対1,3対1,3対2,10,21,5away 22home 43home 99home 111away,,
+502,reverse,cautious,home,1対0,2対0,3対0,15,28,22home 83home 106home,,
+503,cautious,reverse,home,1対2,1対3,2対3,13,29,11away 33home 53away 99away 117home,,
+504,central,wide,home,0対2,1対4,1対4,16,20,55away 60away 65away 73home 89away,,
+505,wide,central,home,2対1,2対2,2対2,14,22,27home 35home 54away 88away,2対3,3対3
+506,central,cautious,home,2対2,2対3,2対3,11,19,6home 23home 46away 56away 90away,,
+507,cautious,central,home,0対1,1対1,1対2,11,23,15away 74home 106away,1対1,1対1
+508,wide,cautious,home,2対1,4対1,4対2,14,12,6home 31home 43away 70home 80home 120away,,
+509,cautious,wide,home,2対3,2対4,2対4,12,30,8away 14away 19home 24away 51home 92away,,
+510,adapter,idealist,home,2対0,3対1,3対2,14,22,5home 35home 84away 89home 111away,,
+511,idealist,adapter,home,2対2,3対4,3対4,16,28,13away 23home 41home 46away 69away 89away 94home,,
+512,adapter,reverse,home,1対0,1対1,1対1,9,13,5home 97away,2対1,2対1
+513,reverse,adapter,home,1対2,1対2,1対3,16,16,13away 27away 35home 113away,,
+514,adapter,central,home,0対1,0対2,0対2,7,16,24away 93away,,
+515,central,adapter,away,0対1,1対1,1対1,4,10,40away 81home,1対1,2対1
+516,adapter,wide,away,1対2,2対2,3対3,18,28,13home 40away 50away 75home 102away 113home,2対4,3対2
+517,wide,adapter,away,1対2,1対2,1対2,11,30,33away 40home 45away,,
+518,adapter,cautious,away,1対1,2対1,2対1,11,16,12home 57away 76home,,
+519,cautious,adapter,away,1対0,1対0,2対0,8,15,10home 108home,,
+520,idealist,reverse,away,0対3,0対3,0対4,12,24,5away 12away 24away 101away,,
+521,reverse,idealist,away,0対0,0対1,0対1,11,16,71away,,
+522,idealist,central,away,0対1,2対2,3対2,16,31,35away 71home 81away 87home 110home,2対3,3対3
+523,central,idealist,away,0対1,0対2,0対2,7,14,42away 87away,,
+524,idealist,wide,away,2対3,2対4,3対4,22,34,14away 20away 28away 50home 55home 98away 105home,,
+525,wide,idealist,away,1対3,1対4,1対4,11,23,5away 17away 43home 55away 76away,,
+526,idealist,cautious,away,0対0,0対0,1対0,6,18,118home,1対0,1対0
+527,cautious,idealist,away,1対1,1対2,2対2,13,22,12home 41away 78away 105home,,
+528,reverse,central,away,1対0,1対2,1対2,12,18,19home 66away 92away,,
+529,central,reverse,away,2対0,2対0,2対0,15,24,31home 39home,,
+530,reverse,wide,away,2対1,3対2,3対2,10,26,7away 36home 43home 66home 76away,,
+531,wide,reverse,away,1対0,3対1,3対2,20,18,26home 70home 78home 84away 107away,,
+532,reverse,cautious,away,2対0,2対0,2対0,12,17,19home 29home,,
+533,cautious,reverse,away,0対0,0対1,0対2,10,17,72away 106away,,
+534,central,wide,away,0対0,1対1,1対1,9,16,84home 91away,1対1,2対1
+535,wide,central,away,0対0,0対0,0対0,6,10,,0対0,0対0
+536,central,cautious,away,0対1,0対2,0対2,20,18,43away 75away,,
+537,cautious,central,away,0対1,0対2,1対3,11,25,32away 78away 102home 107away,,
+538,wide,cautious,home,2対1,3対2,4対2,17,27,8away 34home 47home 76away 94home 109home,,
+539,cautious,wide,home,3対1,3対1,3対1,15,13,5home 24home 41away 51home,,
+540,adapter,idealist,home,1対0,2対0,3対1,14,24,25home 68home 109away 118home,,
+541,idealist,adapter,home,1対1,2対2,2対3,15,27,22away 51home 74home 82away 108away,2対3,2対2
+542,adapter,reverse,home,2対0,2対1,4対1,15,16,14home 59home 99away 104home 115home,,
+543,reverse,adapter,home,0対3,1対4,2対4,17,23,17away 40away 56away 83away 88home 111home,,
+544,adapter,central,home,1対0,1対1,2対1,12,15,8home 95away 105home,1対2,1対1
+545,central,adapter,home,1対1,1対2,1対2,14,26,9home 14away 83away,,
+546,adapter,wide,home,2対0,3対2,3対2,20,27,34home 41home 74away 90home 100away,,
+547,wide,adapter,home,1対1,2対2,2対3,17,27,11home 21away 82away 97home 111away,2対2,2対2
+548,adapter,cautious,home,1対1,1対2,1対2,10,14,14home 56away 88away,,
+549,cautious,adapter,home,1対1,1対2,2対2,19,16,22away 60home 70away 113home,,
+550,idealist,reverse,home,0対1,1対1,1対1,22,21,25away 77home,1対3,2対2
+551,reverse,idealist,home,1対0,1対2,1対3,18,14,6home 65away 74away 101away,,
+552,idealist,central,home,1対0,1対2,1対2,8,14,58home 65away 88away,,
+553,central,idealist,home,1対1,1対2,1対2,14,27,34away 42home 98away,,
+554,idealist,wide,home,2対0,2対1,3対1,13,23,7home 37home 74away 118home,,
+555,wide,idealist,home,1対0,1対1,1対1,11,15,55home 93away,1対1,2対1
+556,idealist,cautious,home,2対2,2対2,3対3,19,26,19home 24away 43away 60home 101home 113away,2対2,3対2
+557,cautious,idealist,home,1対2,4対2,4対2,12,23,19home 48away 55away 69home 77home 89home,,
+558,reverse,central,home,0対0,1対0,1対0,8,13,96home,,
+559,central,reverse,home,0対0,0対1,0対1,8,20,86away,,
+560,reverse,wide,home,3対2,5対2,6対2,17,31,14home 37away 49home 54away 59home 83home 92home 118home,,
+561,wide,reverse,away,3対0,3対0,4対1,18,17,6home 24home 31home 108home 116away,,
+562,reverse,cautious,away,0対2,0対2,0対2,9,14,23away 45away,,
+563,cautious,reverse,away,1対0,1対2,1対2,11,25,34home 94away 100away,,
+564,central,wide,away,1対1,2対1,2対2,14,21,38away 45home 69home 103away,,
+565,wide,central,away,1対0,2対1,2対2,14,17,31home 72away 90home 110away,,
+566,central,cautious,away,1対1,2対1,3対1,12,24,5away 46home 91home 108home,,
+567,cautious,central,away,1対1,1対1,1対1,15,13,21home 52away,1対1,1対1
+568,wide,cautious,away,0対3,1対4,2対4,12,17,38away 51away 57away 76away 90home 102home,,
+569,cautious,wide,away,2対3,3対3,4対3,19,28,5away 18away 25away 36home 58home 88home 102home,4対3,5対3
+570,adapter,idealist,away,0対0,2対0,2対0,11,10,65home 85home,,
+571,idealist,adapter,away,0対1,0対1,0対2,9,15,21away 115away,,
+572,adapter,reverse,away,1対1,2対1,2対2,15,30,19away 35home 73home 117away,,
+573,reverse,adapter,away,0対1,0対2,0対3,12,15,41away 95away 112away,,
+574,adapter,central,away,2対1,3対2,3対2,14,32,8away 31home 50home 68away 100home,,
+575,central,adapter,away,1対1,1対1,1対1,6,17,49away 56home,1対1,2対1
+576,adapter,wide,away,0対1,0対1,1対1,12,13,5away 106home,,
+577,wide,adapter,away,2対2,3対2,3対2,13,25,6away 17home 28home 38away 65home,,
+578,adapter,cautious,away,1対0,3対0,4対0,15,27,28home 77home 100home 112home,,
+579,cautious,adapter,away,0対1,2対1,2対2,19,15,6away 68home 98home 108away,,
+580,idealist,reverse,away,0対0,0対0,1対0,10,20,114home,0対0,0対0
+581,reverse,idealist,away,1対2,2対2,2対3,14,27,15away 50home 55away 73home 102away,2対3,2対2
+582,idealist,central,away,1対2,3対2,3対2,12,21,20home 36away 47away 73home 96home,,
+583,central,idealist,away,1対1,1対2,2対2,20,26,12home 33away 89away 108home,,
+584,idealist,wide,home,2対1,2対2,3対2,15,21,5home 30away 45home 91away 111home,2対2,2対3
+585,wide,idealist,home,2対0,2対0,2対0,11,20,22home 45home,,
+586,idealist,cautious,home,3対1,3対1,3対1,15,19,18home 36home 48away 54home,,
+587,cautious,idealist,home,2対0,2対0,2対0,7,29,9home 24home,,
+588,reverse,central,home,1対0,1対0,1対1,10,22,54home 107away,,
+589,central,reverse,home,0対0,0対0,1対0,7,22,118home,1対0,0対0
+590,reverse,wide,home,1対1,1対2,1対4,23,26,39away 53home 90away 109away 119away,,
+591,wide,reverse,home,1対2,1対3,1対3,19,14,13away 19away 53home 79away,,
+592,reverse,cautious,home,1対2,3対2,3対2,15,27,18away 30away 38home 69home 99home,,
+593,cautious,reverse,home,0対4,1対4,1対4,15,21,10away 22away 28away 49away 85home,,
+594,central,wide,home,0対0,0対1,0対1,8,16,65away,,
+595,wide,central,home,0対1,1対2,1対2,8,12,12away 65away 99home,,
+596,central,cautious,home,0対0,0対0,1対0,8,8,112home,0対0,0対0
+597,cautious,central,home,0対1,0対1,0対1,8,16,57away,,
+598,wide,cautious,home,0対1,1対2,1対2,8,20,26away 83home 92away,,
+599,cautious,wide,home,1対2,3対3,3対3,10,28,13away 21away 48home 68home 79home 94away,3対3,4対3
+600,adapter,idealist,home,2対1,2対1,3対1,13,23,14home 38away 54home 102home,,
+601,idealist,adapter,home,1対0,2対1,2対1,13,15,23home 79away 89home,,
+602,adapter,reverse,home,1対2,1対4,1対4,12,27,20away 31home 43away 74away 94away,,
+603,reverse,adapter,home,0対2,0対2,1対2,15,14,21away 41away 108home,,
+604,adapter,central,home,2対1,2対2,2対2,12,24,17home 22away 46home 77away,2対2,3対3
+605,central,adapter,home,2対0,2対1,2対1,13,25,7home 31home 78away,,
+606,adapter,wide,home,1対1,3対2,3対2,22,14,53away 58home 66home 80home 89away,,
+607,wide,adapter,away,0対1,1対1,2対1,12,15,31away 95home 104home,1対1,2対1
+608,adapter,cautious,away,2対1,2対1,2対2,10,20,20away 30home 39home 115away,,
+609,cautious,adapter,away,1対4,2対4,2対4,15,22,5away 27away 35away 45away 54home 83home,,
+610,idealist,reverse,away,1対0,4対0,4対0,14,16,25home 65home 73home 81home,,
+611,reverse,idealist,away,1対1,2対2,3対2,18,30,18home 36away 69away 90home 113home,2対2,3対2
+612,idealist,central,away,1対2,1対4,1対4,12,26,32away 46home 55away 73away 83away,,
+613,central,idealist,away,1対0,2対0,2対0,14,14,10home 89home,,
+614,idealist,wide,away,2対0,2対0,2対0,13,14,44home 52home,,
+615,wide,idealist,away,1対1,2対2,3対2,17,15,36home 50away 81home 93away 108home,2対2,2対2
+616,idealist,cautious,away,1対1,2対2,2対2,12,15,23home 50away 65home 94away,2対2,3対2
+617,cautious,idealist,away,2対1,2対1,2対1,12,16,5away 13home 22home,,
+618,reverse,central,away,0対2,0対2,1対2,14,13,53away 60away 106home,,
+619,central,reverse,away,2対0,4対0,4対0,11,24,10home 56home 82home 93home,,
+620,reverse,wide,away,0対0,1対0,1対0,6,7,72home,,
+621,wide,reverse,away,1対0,2対1,3対1,11,17,60home 81home 93away 111home,,
+622,reverse,cautious,away,0対2,0対2,1対2,9,16,10away 38away 118home,,
+623,cautious,reverse,away,3対1,6対2,6対2,18,35,9home 15home 33away 51home 74home 81away 89home 94home,,
+624,central,wide,away,1対2,1対2,1対2,17,16,16away 34home 54away,,
+625,wide,central,away,1対0,1対1,2対2,15,20,29home 70away 115home 120away,1対2,1対1
+626,central,cautious,away,2対1,3対1,3対2,10,25,8home 27home 33away 79home 109away,,
+627,cautious,central,away,0対2,0対2,1対2,12,19,46away 56away 112home,,
+628,wide,cautious,away,2対0,2対1,2対1,10,20,39home 54home 89away,,
+629,cautious,wide,away,2対2,3対3,3対4,15,30,28home 39away 49away 59home 66away 78home 117away,3対3,3対3
+630,adapter,idealist,home,0対2,0対3,1対3,13,17,26away 37away 93away 120home,,
+631,idealist,adapter,home,2対1,3対2,4対2,15,30,9home 30home 42away 75away 80home 103home,,
+632,adapter,reverse,home,1対4,1対5,1対6,17,19,13away 19away 28home 33away 48away 77away 105away,,
+633,reverse,adapter,home,1対0,1対1,1対1,10,22,53home 84away,2対2,3対1
+634,adapter,central,home,0対0,0対0,1対0,7,11,117home,0対0,2対0
+635,central,adapter,home,1対2,1対3,1対4,12,19,16away 25home 36away 65away 106away,,
+636,adapter,wide,home,5対1,6対1,6対1,18,33,12home 20home 25home 38away 52home 60home 94home,,
+637,wide,adapter,home,2対2,2対3,2対4,13,47,34home 39away 44home 59away 77away 115away,,
+638,adapter,cautious,home,1対0,2対0,2対0,13,17,15home 96home,,
+639,cautious,adapter,home,0対0,1対0,1対0,8,12,74home,,
+640,idealist,reverse,home,2対1,3対3,4対3,19,16,18home 23away 46home 66away 75away 97home 112home,3対4,4対4
+641,reverse,idealist,home,1対2,2対3,2対4,18,29,8home 23away 39away 68home 73away 119away,,
+642,idealist,central,home,0対3,0対4,0対4,9,20,12away 20away 30away 72away,,
+643,central,idealist,home,1対1,1対1,1対1,10,21,11home 38away,1対3,1対1
+644,idealist,wide,home,1対2,2対2,2対2,12,16,18away 43home 53away 79home,2対2,2対2
+645,wide,idealist,home,1対1,1対2,2対2,12,23,28away 51home 100away 111home,,
+646,idealist,cautious,home,1対0,1対0,2対0,21,24,19home 115home,,
+647,cautious,idealist,home,1対0,2対0,2対1,15,16,44home 69home 104away,,
+648,reverse,central,home,0対0,1対2,1対3,16,24,66away 87home 95away 117away,,
+649,central,reverse,home,1対1,2対2,2対2,11,12,11home 56away 83away 90home,2対2,2対2
+650,reverse,wide,home,2対0,4対1,4対2,15,24,32home 54home 73home 78away 83home 104away,,
+651,wide,reverse,home,1対1,1対1,1対1,12,10,9away 33home,1対2,1対1
+652,reverse,cautious,home,1対2,1対2,1対3,17,22,28away 47home 54away 101away,,
+653,cautious,reverse,away,2対2,4対2,4対2,16,22,15away 34away 43home 48home 68home 97home,,
+654,central,wide,away,0対0,0対0,0対0,2,6,,1対1,1対1
+655,wide,central,away,0対1,0対2,0対2,15,19,52away 69away,,
+656,central,cautious,away,1対0,1対0,1対0,8,14,23home,,
+657,cautious,central,away,0対2,1対2,1対2,12,31,28away 42away 81home,,
+658,wide,cautious,away,0対1,0対1,0対2,13,11,13away 118away,,
+659,cautious,wide,away,1対3,2対3,2対3,18,25,19away 34home 40away 50away 83home,,
+660,adapter,idealist,away,1対2,2対3,2対3,14,19,8away 39home 50away 70home 93away,,
+661,idealist,adapter,away,0対1,0対1,0対1,15,12,46away,,
+662,adapter,reverse,away,1対1,3対2,4対2,12,30,5away 55home 71away 78home 89home 106home,,
+663,reverse,adapter,away,0対2,0対3,1対3,17,14,7away 45away 94away 112home,,
+664,adapter,central,away,0対0,1対0,1対0,10,14,86home,,
+665,central,adapter,away,1対0,1対0,2対0,10,13,21home 114home,,
+666,adapter,wide,away,2対2,3対2,3対3,15,33,19home 24away 38home 58away 86home 103away,,
+667,wide,adapter,away,2対3,3対4,4対4,16,25,12away 17away 26home 40away 49home 82home 93away 101home,,
+668,adapter,cautious,away,1対1,2対3,2対5,20,20,38away 49home 81home 88away 93away 107away 120away,,
+669,cautious,adapter,away,1対1,2対3,2対3,10,9,27away 60home 66away 71home 77away,,
+670,idealist,reverse,away,1対1,2対2,2対2,15,19,14away 21home 73home 82away,3対2,3対2
+671,reverse,idealist,away,1対2,1対2,1対2,9,11,32away 38away 60home,,
+672,idealist,central,away,1対0,2対2,3対2,13,33,59home 66away 85away 94home 102home,2対2,3対2
+673,central,idealist,away,1対0,2対1,2対2,11,17,11home 89away 94home 115away,,
+674,idealist,wide,away,1対2,3対3,3対3,12,31,9away 23away 58home 78away 83home 100home,3対3,3対3
+675,wide,idealist,away,2対0,2対2,2対2,16,24,51home 59home 67away 95away,2対2,3対2
+676,idealist,cautious,home,2対1,4対2,4対3,9,37,29home 37home 52away 66home 78away 98home 105away,,
+677,cautious,idealist,home,0対1,2対2,2対2,10,25,23away 68home 73home 84away,2対2,2対2
+678,reverse,central,home,2対1,3対1,3対2,12,28,8home 32away 57home 97home 119away,,
+679,central,reverse,home,0対1,1対1,1対1,10,16,10away 83home,1対1,1対1
+680,reverse,wide,home,0対0,1対0,1対1,11,16,82home 112away,,
+681,wide,reverse,home,0対3,0対3,0対4,18,20,17away 35away 46away 108away,,
+682,reverse,cautious,home,0対1,2対1,3対1,12,18,7away 71home 92home 107home,,
+683,cautious,reverse,home,0対0,1対1,1対1,15,16,72home 88away,1対1,2対1
+684,central,wide,home,0対0,0対1,1対1,13,12,75away 105home,,
+685,wide,central,home,0対1,1対2,1対3,12,31,24away 89home 96away 107away,,
+686,central,cautious,home,0対1,0対1,0対1,8,12,53away,,
+687,cautious,central,home,0対0,0対0,0対0,5,23,,0対1,0対0
+688,wide,cautious,home,0対2,1対3,1対4,10,28,17away 43away 65away 96home 113away,,
+689,cautious,wide,home,1対3,2対3,2対3,18,28,18away 42away 55away 60home 90home,,
+690,adapter,idealist,home,2対0,3対0,3対0,10,33,14home 31home 69home,,
+691,idealist,adapter,home,2対1,2対2,2対3,11,25,5home 22home 32away 79away 117away,3対2,2対2
+692,adapter,reverse,home,1対0,1対1,2対1,18,27,5home 67away 108home,3対1,1対2
+693,reverse,adapter,home,0対2,1対2,1対2,12,16,48away 54away 81home,,
+694,adapter,central,home,1対1,1対1,1対1,9,8,30home 36away,1対2,1対1
+695,central,adapter,home,0対1,1対2,1対2,5,16,48away 86away 94home,,
+696,adapter,wide,home,2対0,3対0,3対0,11,14,14home 22home 76home,,
+697,wide,adapter,home,0対2,1対3,1対3,15,18,6away 40away 94home 99away,,
+698,adapter,cautious,home,0対1,1対1,2対1,8,13,20away 91home 109home,1対2,2対1
+699,cautious,adapter,away,0対1,2対2,2対2,13,33,23away 75home 85away 94home,2対3,3対2
+700,idealist,reverse,away,2対1,3対1,4対2,12,29,26home 42home 59away 86home 105away 111home,,
+701,reverse,idealist,away,0対0,1対1,1対2,8,16,65home 87away 109away,2対2,2対1
+702,idealist,central,away,1対0,1対0,1対0,9,16,48home,,
+703,central,idealist,away,1対0,1対0,1対0,9,7,37home,,
+704,idealist,wide,away,0対1,0対2,1対3,15,22,5away 92away 112home 118away,,
+705,wide,idealist,away,1対2,2対3,2対4,13,20,7home 12away 55away 77away 88home 114away,,
+706,idealist,cautious,away,1対1,2対1,3対1,18,28,30away 39home 94home 108home,,
+707,cautious,idealist,away,1対2,1対2,1対2,10,11,10home 45away 60away,,
+708,reverse,central,away,1対1,2対1,3対1,12,31,38away 58home 92home 108home,,
+709,central,reverse,away,0対0,1対1,1対2,11,12,72home 80away 102away,1対2,1対1
+710,reverse,wide,away,0対3,1対5,1対5,12,26,23away 31away 56away 68away 73home 78away,,
+711,wide,reverse,away,1対1,1対1,2対1,19,13,26away 59home 114home,1対2,2対1
+712,reverse,cautious,away,1対1,2対2,3対2,12,28,15home 45away 69home 97away 102home,2対2,3対2
+713,cautious,reverse,away,0対1,0対1,1対1,9,18,53away 113home,,
+714,central,wide,away,0対0,1対1,2対2,9,21,79home 97away 102home 109away,1対2,1対1
+715,wide,central,away,1対2,1対2,1対2,9,25,15away 20home 27away,,
+716,central,cautious,away,1対1,1対2,2対2,8,18,23away 58home 78away 118home,,
+717,cautious,central,away,1対0,1対2,3対2,13,24,14home 71away 79away 101home 112home,,
+718,wide,cautious,away,2対0,4対0,4対0,11,24,40home 49home 87home 100home,,
+719,cautious,wide,away,0対1,0対2,0対3,10,19,22away 87away 115away,,
+720,adapter,idealist,away,1対1,1対1,1対1,5,16,39home 59away,1対2,1対1
+721,idealist,adapter,away,2対1,2対1,2対1,8,17,6home 34away 55home,,
+722,adapter,reverse,home,0対0,1対1,1対1,11,15,80home 96away,1対1,1対1
+723,reverse,adapter,home,1対1,2対1,2対2,15,24,7home 47away 77home 102away,,
+724,adapter,central,home,0対0,0対0,1対0,15,17,114home,0対1,1対0
+725,central,adapter,home,0対1,1対1,1対1,8,17,55away 95home,1対1,1対1
+726,adapter,wide,home,3対0,4対0,4対0,18,24,9home 17home 45home 76home,,
+727,wide,adapter,home,2対0,2対1,2対1,12,19,12home 20home 66away,,
+728,adapter,cautious,home,1対0,1対0,2対0,7,10,53home 120home,,
+729,cautious,adapter,home,1対0,1対1,2対1,10,13,9home 90away 101home,1対1,2対1
+730,idealist,reverse,home,1対0,1対0,1対1,5,13,48home 109away,,
+731,reverse,idealist,home,1対1,1対1,1対1,18,13,15away 46home,2対1,1対1
+732,idealist,central,home,0対1,0対2,0対2,12,13,18away 75away,,
+733,central,idealist,home,0対0,0対0,0対0,10,13,,0対0,0対0
+734,idealist,wide,home,2対0,3対1,4対2,16,22,11home 53home 65home 74away 111home 116away,,
+735,wide,idealist,home,0対3,1対3,1対3,20,16,14away 26away 41away 83home,,
+736,idealist,cautious,home,1対1,2対2,3対3,13,27,18home 54away 86away 100home 106away 118home,2対2,3対2
+737,cautious,idealist,home,1対3,1対3,1対4,15,23,8away 37away 46away 53home 101away,,
+738,reverse,central,home,1対0,2対0,2対0,9,13,32home 90home,,
+739,central,reverse,home,2対1,2対2,2対2,10,26,5home 10away 25home 96away,2対2,4対2
+740,reverse,wide,home,4対2,4対2,4対3,15,27,6home 12home 19home 27away 52away 60home 103away,,
+741,wide,reverse,home,2対1,3対1,4対2,14,30,10home 21away 48home 84home 108away 113home,,
+742,reverse,cautious,home,2対2,2対2,2対3,14,27,6away 21home 41away 52home 106away,2対3,2対2
+743,cautious,reverse,home,1対0,2対0,2対0,11,11,9home 100home,,
+744,central,wide,away,1対1,1対1,1対2,13,11,43home 49away 101away,1対3,1対1
+745,wide,central,away,0対1,0対2,0対2,6,15,14away 96away,,
+746,central,cautious,away,1対1,1対1,2対1,13,20,42away 47home 107home,1対1,2対1
+747,cautious,central,away,0対0,0対0,0対0,5,13,,0対0,1対0
+748,wide,cautious,away,1対1,2対2,3対2,14,23,12away 20home 65away 71home 108home,2対2,4対2
+749,cautious,wide,away,1対1,3対1,3対2,19,19,9away 44home 75home 90home 106away,,
+750,adapter,idealist,away,1対1,1対2,1対2,16,28,35home 56away 85away,,
+751,idealist,adapter,away,1対2,1対3,1対3,13,17,14away 55home 60away 89away,,
+752,adapter,reverse,away,1対1,3対1,3対1,14,21,49away 54home 65home 90home,,
+753,reverse,adapter,away,0対0,1対0,1対0,10,28,98home,,
+754,adapter,central,away,1対1,1対1,1対1,9,10,8away 49home,1対1,2対1
+755,central,adapter,away,1対0,1対0,1対0,9,21,16home,,
+756,adapter,wide,away,2対0,2対1,4対2,12,23,20home 25home 94away 101home 111away 119home,,
+757,wide,adapter,away,1対1,1対2,1対3,15,17,15away 28home 93away 102away,,
+758,adapter,cautious,away,1対1,2対2,2対2,18,28,5away 30home 83home 93away,2対2,2対2
+759,cautious,adapter,away,1対0,2対0,3対0,14,19,32home 90home 115home,,
+760,idealist,reverse,away,1対2,1対4,1対4,13,27,9away 48home 59away 73away 95away,,
+761,reverse,idealist,away,0対0,0対1,0対1,11,7,67away,,
+762,idealist,central,away,0対1,0対1,1対1,14,7,23away 102home,,
+763,central,idealist,away,1対0,1対0,1対1,5,20,49home 116away,,
+764,idealist,wide,away,1対2,1対3,1対3,13,27,31away 45home 50away 85away,,
+765,wide,idealist,away,3対2,3対4,3対5,18,26,8away 15home 28home 34away 41home 72away 92away 117away,,
+766,idealist,cautious,away,1対0,2対0,3対0,12,17,60home 70home 107home,,
+767,cautious,idealist,home,2対0,3対1,4対1,14,24,24home 46home 84home 98away 113home,,
+768,reverse,central,home,0対2,0対4,0対6,14,25,11away 37away 88away 94away 107away 117away,,
+769,central,reverse,home,0対0,0対0,0対0,9,14,,0対0,0対0
+770,reverse,wide,home,1対1,1対1,1対2,10,17,5home 25away 118away,1対1,1対1
+771,wide,reverse,home,1対0,2対1,3対2,12,20,33home 71home 100away 107home 112away,,
+772,reverse,cautious,home,1対0,1対1,2対1,13,24,58home 89away 105home,1対2,1対1
+773,cautious,reverse,home,0対1,0対2,0対2,7,16,60away 69away,,
+774,central,wide,home,1対0,1対0,1対0,12,22,8home,,
+775,wide,central,home,1対1,3対1,3対1,9,21,25home 30away 70home 100home,,
+776,central,cautious,home,2対0,2対1,3対2,7,23,19home 55home 81away 103home 113away,,
+777,cautious,central,home,1対2,1対2,1対3,16,19,13home 25away 41away 109away,,
+778,wide,cautious,home,1対1,2対1,2対2,13,22,40away 54home 100home 112away,,
+779,cautious,wide,home,2対2,2対2,2対2,11,21,12home 18away 38home 52away,2対2,2対2
+780,adapter,idealist,home,2対0,3対1,3対1,13,23,9home 25home 80home 94away,,
+781,idealist,adapter,home,0対1,1対2,1対2,17,16,19away 68away 83home,,
+782,adapter,reverse,home,2対1,2対2,2対4,21,27,28home 43home 54away 67away 101away 120away,3対3,2対3
+783,reverse,adapter,home,1対0,2対3,4対3,17,21,19home 65away 71away 91home 97away 102home 112home,,
+784,adapter,central,home,1対1,1対1,1対1,6,19,22away 57home,1対4,1対1
+785,central,adapter,home,0対1,0対1,0対1,8,21,42away,,
+786,adapter,wide,home,0対1,0対1,0対2,11,20,52away 107away,,
+787,wide,adapter,home,1対1,2対3,3対3,16,20,40home 51away 78away 94away 99home 105home,,
+788,adapter,cautious,home,1対0,4対1,4対1,12,29,19home 73home 80away 87home 93home,,
+789,cautious,adapter,home,0対0,1対0,1対1,8,16,89home 111away,,
+790,idealist,reverse,away,2対1,2対2,2対2,15,12,20home 38home 52away 71away,2対2,3対3
+791,reverse,idealist,away,0対1,1対1,1対2,17,32,47away 72home 117away,2対1,1対1
+792,idealist,central,away,0対0,0対1,0対1,8,14,81away,,
+793,central,idealist,away,3対2,4対2,5対2,14,24,20home 25away 33home 55away 60home 92home 106home,,
+794,idealist,wide,away,1対1,2対2,2対3,9,13,39away 44home 72home 92away 102away,2対3,2対2
+795,wide,idealist,away,1対0,1対0,1対0,12,11,5home,,
+796,idealist,cautious,away,2対1,3対2,3対3,11,22,26home 33away 41home 93away 98home 117away,,
+797,cautious,idealist,away,0対1,1対2,1対2,9,24,23away 71home 98away,,
+798,reverse,central,away,1対1,1対2,2対2,24,19,23home 44away 65away 115home,,
+799,central,reverse,away,0対0,1対1,2対1,10,18,80home 91away 109home,1対1,1対1
+800,reverse,wide,away,1対2,1対3,1対3,14,19,6away 18away 30home 98away,,
+801,wide,reverse,away,0対2,2対2,2対2,14,11,15away 20away 71home 90home,2対3,4対2
+802,reverse,cautious,away,1対3,1対3,1対3,9,17,25home 31away 37away 54away,,
+803,cautious,reverse,away,0対0,1対2,2対2,15,27,73home 90away 98away 120home,,
+804,central,wide,away,0対0,1対0,1対1,12,19,75home 111away,,
+805,wide,central,away,0対1,1対1,1対1,14,18,8away 89home,1対2,1対1
+806,central,cautious,away,0対1,1対1,2対2,8,16,19away 82home 108away 119home,1対1,1対1
+807,cautious,central,away,1対2,1対3,1対4,8,17,5away 21away 56home 68away 116away,,
+808,wide,cautious,away,2対0,2対2,3対2,15,21,46home 59home 87away 99away 104home,2対2,3対2
+809,cautious,wide,away,1対1,3対2,4対3,14,37,21away 28home 65home 70away 91home 101away 108home,,
+810,adapter,idealist,away,0対0,0対1,1対1,12,12,83away 109home,,
+811,idealist,adapter,away,0対1,2対2,2対2,14,35,56away 83away 91home 97home,2対3,2対2
+812,adapter,reverse,away,0対0,1対0,2対0,12,16,98home 118home,,
+813,reverse,adapter,home,3対0,4対0,4対0,12,22,5home 16home 24home 86home,,
+814,adapter,central,home,1対3,1対3,1対4,13,39,5home 23away 34away 52away 107away,,
+815,central,adapter,home,0対0,0対1,0対1,8,8,84away,,
+816,adapter,wide,home,1対0,2対0,2対0,15,21,45home 81home,,
+817,wide,adapter,home,1対2,2対3,2対4,15,23,22home 27away 32away 65away 86home 112away,,
+818,adapter,cautious,home,0対1,0対1,0対1,11,21,47away,,
+819,cautious,adapter,home,0対0,1対0,1対0,7,11,71home,,
+820,idealist,reverse,home,0対1,0対1,1対1,16,14,60away 114home,,
+821,reverse,idealist,home,0対0,1対2,2対2,13,16,72away 78home 84away 119home,,
+822,idealist,central,home,0対1,0対2,1対3,10,31,23away 66away 109home 116away,,
+823,central,idealist,home,1対1,2対1,2対1,9,16,10home 26away 71home,,
+824,idealist,wide,home,0対0,0対1,3対1,16,23,91away 102home 109home 119home,,
+825,wide,idealist,home,4対0,4対1,5対1,17,15,14home 21home 32home 37home 98away 108home,,
+826,idealist,cautious,home,1対0,3対0,4対1,6,33,44home 71home 89home 102away 108home,,
+827,cautious,idealist,home,1対0,2対0,3対1,8,20,47home 98home 105away 116home,,
+828,reverse,central,home,1対2,1対2,1対2,7,15,13home 53away 60away,,
+829,central,reverse,home,0対2,0対2,0対2,9,15,17away 57away,,
+830,reverse,wide,home,1対1,2対2,2対2,12,25,14away 42home 68home 90away,2対2,2対3
+831,wide,reverse,home,0対2,2対3,2対5,16,33,14away 31away 69away 93home 98home 103away 111away,,
+832,reverse,cautious,home,2対3,2対3,2対4,10,25,10home 27away 34away 44home 49away 107away,,
+833,cautious,reverse,home,1対1,2対1,3対2,18,23,7home 46away 92home 111home 120away,,
+834,central,wide,home,2対1,2対2,2対2,14,17,32home 44away 49home 84away,4対2,4対2
+835,wide,central,home,1対0,1対1,1対2,10,21,56home 90away 106away,1対2,2対1
+836,central,cautious,away,0対1,0対3,0対3,10,29,53away 66away 88away,,
+837,cautious,central,away,0対0,0対0,0対1,3,17,106away,0対0,1対0
+838,wide,cautious,away,2対1,2対1,2対1,16,26,15home 36home 57away,,
+839,cautious,wide,away,3対1,4対1,4対2,16,17,20home 32away 40home 51home 68home 117away,,
+840,adapter,idealist,away,0対1,0対1,0対1,10,13,48away,,
+841,idealist,adapter,away,1対1,1対1,1対1,9,22,19away 32home,1対1,1対1
+842,adapter,reverse,away,1対1,2対1,2対1,10,14,9home 17away 72home,,
+843,reverse,adapter,away,1対3,2対5,2対5,16,29,7away 22home 45away 52away 81away 92home 97away,,
+844,adapter,central,away,1対0,2対0,2対0,11,13,12home 66home,,
+845,central,adapter,away,0対1,0対1,0対1,9,18,54away,,
+846,adapter,wide,away,1対1,2対1,2対2,11,18,14away 19home 93home 110away,,
+847,wide,adapter,away,0対1,1対1,2対3,17,17,24away 94home 106away 112away 118home,1対1,1対1
+848,adapter,cautious,away,0対1,0対1,0対1,7,16,9away,,
+849,cautious,adapter,away,1対1,2対3,2対4,17,31,20home 25away 77away 91away 96home 120away,,
+850,idealist,reverse,away,0対0,1対0,1対0,13,15,68home,,
+851,reverse,idealist,away,2対1,2対2,3対2,12,27,18home 39away 50home 72away 109home,4対2,3対2
+852,idealist,central,away,0対2,1対2,1対2,12,11,5away 47away 74home,,
+853,central,idealist,away,1対1,2対1,2対1,14,36,5away 27home 79home,,
+854,idealist,wide,away,2対0,2対0,3対0,10,12,20home 56home 101home,,
+855,wide,idealist,away,0対1,2対1,2対1,14,20,18away 76home 86home,,
+856,idealist,cautious,away,0対3,1対3,1対3,15,14,10away 31away 48away 96home,,
+857,cautious,idealist,away,1対1,1対1,1対2,11,17,19away 33home 109away,1対1,1対1
+858,reverse,central,away,1対1,1対1,3対1,8,17,47home 53away 105home 111home,1対2,1対1
+859,central,reverse,home,0対2,1対2,1対3,14,19,40away 60away 65home 108away,,
+860,reverse,wide,home,1対1,3対1,3対2,13,24,16home 47away 85home 96home 117away,,
+861,wide,reverse,home,1対0,1対0,1対0,12,6,9home,,
+862,reverse,cautious,home,1対1,1対3,1対4,15,21,31home 40away 75away 88away 104away,,
+863,cautious,reverse,home,1対1,2対1,3対1,16,21,32home 43away 93home 104home,,
+864,central,wide,home,1対2,2対2,3対2,13,29,13away 23home 35away 69home 115home,2対2,3対2
+865,wide,central,home,0対0,0対1,0対1,7,13,84away,,
+866,central,cautious,home,1対2,2対2,2対3,8,39,21away 33away 49home 80home 105away,2対2,2対2
+867,cautious,central,home,0対0,1対1,1対2,11,21,70away 80home 111away,1対1,2対2
+868,wide,cautious,home,0対0,0対1,0対1,15,9,65away,,
+869,cautious,wide,home,3対1,4対2,5対2,23,19,8home 39away 49home 60home 67away 94home 102home,,
+870,adapter,idealist,home,1対1,1対1,1対1,10,20,43away 59home,1対2,1対1
+871,idealist,adapter,home,2対0,3対1,4対1,15,27,24home 45home 92home 99away 110home,,
+872,adapter,reverse,home,2対0,2対0,2対0,7,23,5home 20home,,
+873,reverse,adapter,home,0対2,0対3,1対4,14,21,11away 20away 66away 109away 119home,,
+874,adapter,central,home,0対2,0対2,0対2,10,11,35away 49away,,
+875,central,adapter,home,2対1,2対1,2対1,15,15,7home 14home 21away,,
+876,adapter,wide,home,3対0,3対0,3対0,17,17,12home 33home 55home,,
+877,wide,adapter,home,3対0,3対0,3対0,13,17,10home 25home 39home,,
+878,adapter,cautious,home,1対0,1対1,1対1,14,14,23home 75away,1対1,1対1
+879,cautious,adapter,home,1対1,1対3,1対3,13,27,45home 50away 76away 90away,,
+880,idealist,reverse,home,0対1,1対2,1対3,11,23,22away 65away 80home 116away,,
+881,reverse,idealist,home,0対2,0対4,1対4,12,19,32away 43away 87away 93away 116home,,
+882,idealist,central,away,0対1,0対2,0対2,8,10,49away 72away,,
+883,central,idealist,away,2対0,2対1,2対1,9,15,6home 48home 88away,,
+884,idealist,wide,away,1対2,2対4,2対5,19,18,7away 24home 49away 74away 87home 96away 115away,,
+885,wide,idealist,away,0対0,0対1,0対2,14,16,86away 112away,,
+886,idealist,cautious,away,0対0,0対0,0対1,16,15,103away,0対1,1対0
+887,cautious,idealist,away,3対1,4対3,5対4,17,26,13home 19home 33away 50home 65away 86away 94home 104away 120home,,
+888,reverse,central,away,0対2,0対2,0対2,7,21,9away 21away,,
+889,central,reverse,away,0対0,0対0,1対0,13,14,117home,0対0,0対1
+890,reverse,wide,away,3対2,5対2,5対2,17,25,6home 20home 29away 39away 48home 72home 78home,,
+891,wide,reverse,away,0対1,1対2,1対3,9,23,52away 66away 71home 109away,,
+892,reverse,cautious,away,1対1,3対2,3対2,14,18,17away 32home 65home 77away 94home,,
+893,cautious,reverse,away,2対0,2対0,3対0,15,13,28home 33home 120home,,
+894,central,wide,away,0対0,3対0,4対1,14,22,71home 83home 89home 103away 111home,,
+895,wide,central,away,0対1,0対1,1対1,6,11,7away 108home,,
+896,central,cautious,away,0対0,0対0,0対0,10,12,,0対1,0対0
+897,cautious,central,away,1対2,2対2,2対2,13,27,21away 27away 47home 72home,2対2,3対2
+898,wide,cautious,away,1対0,2対1,2対3,18,16,53home 74away 83home 102away 107away,,
+899,cautious,wide,away,2対1,3対1,5対1,21,14,13home 33home 41away 91home 105home 116home,,
+900,adapter,idealist,away,1対0,2対0,2対0,10,22,14home 69home,,
+901,idealist,adapter,away,1対1,1対2,1対2,9,21,17home 52away 65away,,
+902,adapter,reverse,away,2対2,3対3,4対3,17,30,21home 26away 42home 54away 80home 98away 116home,3対4,3対3
+903,reverse,adapter,away,2対1,2対1,3対1,18,24,5home 35home 51away 114home,,
+904,adapter,central,away,0対1,0対1,0対1,10,10,35away,,
+905,central,adapter,home,0対3,0対3,0対4,8,20,21away 40away 57away 120away,,
+906,adapter,wide,home,1対2,1対4,2対4,14,22,19home 24away 42away 82away 95away 110home,,
+907,wide,adapter,home,2対1,2対1,2対1,15,19,34home 48home 59away,,
+908,adapter,cautious,home,2対1,2対1,3対2,17,15,19home 30home 40away 112away 119home,,
+909,cautious,adapter,home,1対1,2対2,2対2,14,35,5home 25away 75away 87home,2対3,2対2
+910,idealist,reverse,home,0対0,1対1,1対2,13,14,67home 72away 114away,1対2,2対1
+911,reverse,idealist,home,0対1,1対2,2対2,14,19,46away 73home 88away 107home,,
+912,idealist,central,home,2対1,3対2,4対2,10,23,13away 31home 56home 73away 99home 109home,,
+913,central,idealist,home,0対0,0対0,0対0,6,13,,0対1,0対0
+914,idealist,wide,home,1対1,1対2,1対2,16,11,10away 51home 89away,,
+915,wide,idealist,home,2対0,2対1,2対1,10,18,16home 24home 87away,,
+916,idealist,cautious,home,0対0,1対2,1対3,11,21,70away 81home 95away 102away,,
+917,cautious,idealist,home,2対1,2対2,3対2,15,28,8home 37home 55away 75away 102home,2対3,2対2
+918,reverse,central,home,1対1,2対2,3対3,14,31,20away 33home 91away 100home 107away 116home,2対2,3対3
+919,central,reverse,home,1対0,2対0,2対0,8,13,55home 71home,,
+920,reverse,wide,home,1対0,1対2,2対3,12,27,13home 65away 83away 108away 117home,,
+921,wide,reverse,home,2対1,3対2,3対2,8,24,5home 15home 44away 92away 100home,,
+922,reverse,cautious,home,0対1,1対1,1対2,12,18,29away 97home 107away,1対1,1対1
+923,cautious,reverse,home,4対0,4対1,4対1,16,28,24home 40home 47home 57home 76away,,
+924,central,wide,home,1対1,2対1,2対1,16,21,7home 47away 66home,,
+925,wide,central,home,0対2,0対2,0対2,11,13,13away 25away,,
+926,central,cautious,home,3対1,3対1,3対1,16,24,5home 24away 31home 50home,,
+927,cautious,central,home,1対1,1対2,1対2,5,19,14away 22home 98away,,
+928,wide,cautious,away,1対2,1対2,1対3,13,24,8away 52away 59home 117away,,
+929,cautious,wide,away,0対1,0対2,0対2,9,15,28away 91away,,
+930,adapter,idealist,away,1対2,2対3,4対3,14,28,10away 15home 53away 65home 88away 113home 120home,,
+931,idealist,adapter,away,2対1,3対1,4対1,14,20,16home 31away 53home 75home 105home,,
+932,adapter,reverse,away,0対1,1対1,1対1,9,18,23away 96home,1対1,2対1
+933,reverse,adapter,away,0対0,2対1,2対2,12,23,77home 83home 94away 116away,,
+934,adapter,central,away,0対1,0対2,0対2,6,20,41away 83away,,
+935,central,adapter,away,2対0,4対0,4対0,10,21,9home 56home 76home 83home,,
+936,adapter,wide,away,1対2,2対2,2対2,12,11,6home 24away 36away 66home,2対3,2対3
+937,wide,adapter,away,3対4,3対4,3対5,13,25,5away 11home 17home 22away 27away 36home 60away 107away,,
+938,adapter,cautious,away,1対1,1対1,1対2,13,18,14away 37home 116away,1対1,1対1
+939,cautious,adapter,away,0対0,0対0,0対0,9,8,,0対0,0対0
+940,idealist,reverse,away,0対5,1対5,2対6,17,29,5away 21away 31away 37away 45away 68home 103away 115home,,
+941,reverse,idealist,away,0対0,1対2,1対3,16,20,67away 78away 89home 107away,,
+942,idealist,central,away,1対3,2対4,2対4,14,23,23home 30away 41away 47away 65home 73away,,
+943,central,idealist,away,1対0,1対0,1対0,14,17,6home,,
+944,idealist,wide,away,1対3,2対4,3対4,19,35,5away 17away 27away 36home 72home 96away 118home,,
+945,wide,idealist,away,1対1,2対2,2対2,19,22,14away 46home 94home 99away,2対2,2対2
+946,idealist,cautious,away,0対1,0対3,2対3,12,20,39away 65away 83away 103home 109home,,
+947,cautious,idealist,away,0対0,0対1,0対2,10,11,75away 105away,,
+948,reverse,central,away,0対2,0対4,1対4,12,18,16away 50away 67away 72away 116home,,
+949,central,reverse,away,1対1,2対2,2対2,12,17,9away 38home 69away 78home,2対3,2対2
+950,reverse,wide,away,0対0,0対1,1対2,9,17,78away 106home 113away,,
+951,wide,reverse,home,0対1,0対1,0対1,12,13,53away,,
+952,reverse,cautious,home,1対0,1対0,3対0,12,18,58home 103home 119home,,
+953,cautious,reverse,home,1対0,2対0,3対0,10,32,7home 66home 105home,,
+954,central,wide,home,2対0,3対0,3対1,13,33,15home 44home 75home 113away,,
+955,wide,central,home,0対0,1対0,1対1,15,14,75home 108away,,
+956,central,cautious,home,0対1,1対1,1対1,8,15,15away 75home,1対2,1対1
+957,cautious,central,home,0対1,0対1,1対1,12,18,11away 113home,,
+958,wide,cautious,home,2対2,2対3,2対3,11,20,5home 18away 28home 58away 97away,,
+959,cautious,wide,home,1対0,3対1,3対1,18,25,40home 65away 78home 88home,,
+960,adapter,idealist,home,2対1,3対1,3対1,11,10,24home 39away 58home 76home,,
+961,idealist,adapter,home,1対0,3対1,4対2,11,19,40home 87home 92away 97home 103away 108home,,
+962,adapter,reverse,home,2対1,3対2,3対2,12,25,5home 11home 36away 65away 82home,,
+963,reverse,adapter,home,2対0,3対1,3対1,13,28,15home 41home 78home 88away,,
+964,adapter,central,home,1対0,1対1,3対1,7,26,24home 88away 107home 116home,1対1,1対1
+965,central,adapter,home,0対0,0対0,0対0,11,18,,0対0,2対0
+966,adapter,wide,home,1対1,1対1,2対1,10,15,16away 30home 118home,1対1,1対1
+967,wide,adapter,home,0対2,0対4,0対4,12,17,10away 37away 86away 96away,,
+968,adapter,cautious,home,1対0,1対3,1対3,13,23,18home 65away 81away 90away,,
+969,cautious,adapter,home,0対2,0対2,0対3,10,29,31away 40away 118away,,
+970,idealist,reverse,home,0対1,1対1,2対1,12,11,23away 71home 120home,2対1,2対1
+971,reverse,idealist,home,0対2,0対3,0対3,16,37,19away 47away 80away,,
+972,idealist,central,home,0対0,0対0,0対2,8,8,106away 117away,0対1,0対0
+973,central,idealist,home,0対0,0対1,0対1,6,13,89away,,
+974,idealist,wide,away,1対2,2対3,2対3,14,22,17away 22home 27away 78home 95away,,
+975,wide,idealist,away,0対1,1対2,1対2,16,17,30away 65home 71away,,
+976,idealist,cautious,away,0対0,1対0,2対1,10,18,86home 105away 113home,,
+977,cautious,idealist,away,2対0,2対0,2対0,16,11,6home 44home,,
+978,reverse,central,away,0対1,1対1,2対1,14,19,50away 79home 119home,1対1,1対2
+979,central,reverse,away,2対0,4対1,4対1,17,39,20home 34home 72home 85away 98home,,
+980,reverse,wide,away,1対2,3対3,3対4,14,23,28home 33away 46away 65home 92home 97away 112away,3対3,4対3
+981,wide,reverse,away,1対1,2対1,2対1,12,20,38away 46home 93home,,
+982,reverse,cautious,away,1対2,2対3,3対3,18,21,16home 33away 60away 70away 83home 115home,,
+983,cautious,reverse,away,0対2,2対4,4対4,16,30,45away 53away 66home 74home 79away 96away 111home 119home,,
+984,central,wide,away,2対1,2対2,2対2,14,15,14home 31home 56away 71away,2対4,2対2
+985,wide,central,away,0対2,0対3,0対3,9,14,15away 30away 96away,,
+986,central,cautious,away,0対0,1対1,1対1,11,10,88home 93away,2対2,2対2
+987,cautious,central,away,0対0,0対1,0対1,9,14,91away,,
+988,wide,cautious,away,2対3,2対3,3対4,17,26,17away 26away 32home 42home 57away 103away 108home,,
+989,cautious,wide,away,2対3,3対4,4対4,17,24,5away 22away 27home 35home 58away 65home 81away 120home,,
+990,adapter,idealist,away,2対1,2対1,2対2,13,12,8home 25away 53home 102away,,
+991,idealist,adapter,away,2対1,3対1,3対1,12,20,23home 46away 54home 95home,,
+992,idealist,reverse,away,0対0,1対1,1対1,14,11,73away 79home,1対1,1対1
+993,reverse,idealist,away,1対0,3対0,4対0,14,21,42home 81home 98home 119home,,
+994,reverse,central,away,0対1,0対2,0対2,9,19,6away 66away,,
+995,central,reverse,away,3対0,3対0,3対1,11,20,7home 31home 42home 111away,,
+996,central,wide,home,2対1,3対2,4対2,14,28,18home 45away 58home 80away 97home 115home,,
+997,wide,central,home,1対2,2対3,2対3,9,19,10away 15home 25away 67away 95home,,
+998,wide,cautious,home,1対1,2対1,2対2,12,23,18home 33away 93home 104away,,
+999,cautious,wide,home,0対1,2対2,2対2,10,16,39away 70away 75home 88home,2対3,2対2

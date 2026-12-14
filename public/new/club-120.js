@@ -393,7 +393,8 @@ function applyBattleDelay(pieces, previous, turnStartHolderTeam, events){
   return null;
 }
 function isPassiveArea(team, coord){ const z = zoneOf(coord); return team==='home' ? (z==='DG'||z==='D') : (z==='F'||z==='A'); }
-function detectPassiveTactics(pieces, freeBallHex, events){
+function detectPassiveTactics(pieces, freeBallHex, events, previous={}){
+  const streak={home:0,away:0};
   const teams = [];
   const holder = pieces.find(p=>p.hasBall) || null;
   const ballCoord = holder || freeBallHex;
@@ -401,10 +402,12 @@ function detectPassiveTactics(pieces, freeBallHex, events){
     if(ballCoord && isPassiveArea(team, ballCoord)) continue;
     const n = pieces.filter(p=>p.team===team && isPassiveArea(team, p)).length;
     if(n < 9) continue;
+    streak[team]=(previous[team]||0)+1;
+    if(streak[team]<3)continue;
     teams.push(team);
     events.push({ type:'PASSIVE_TACTICS', phase:3, team, pieceCount:n });
   }
-  return teams;
+  return {teams,streak};
 }
 function validateBallState(pieces, freeBallHex, snapshot){
   const holders = pieces.filter(p=>p.hasBall);
@@ -437,9 +440,9 @@ function processTurn(board, allOrders){
   if(finalPieces.some(p=>p.hasBall)) freeBallHex = null;
   const fbOut = phase2.freeBall && freeBallHex ? phase2.freeBall : null;
   const possessionDelay = applyBattleDelay(finalPieces, board.possessionDelay || null, turnStartHolderTeam, events);
-  const passiveTacticsTeams = detectPassiveTactics(finalPieces, freeBallHex, events);
+  const {teams:passiveTacticsTeams,streak:passiveStreak} = detectPassiveTactics(finalPieces, freeBallHex, events, board.passiveStreak);
   const comNotices = recordComPasses(snapshot, events, finalPieces, turnStartHolderTeam);
-  return { comNotices, board: { pieces: finalPieces, snapshot, freeBallHex, freeBallLastTouchedTeam: fbOut ? fbOut.lastTouchedTeam : null, freeBallLastTouchedPieceId: fbOut ? fbOut.lastTouchedPieceId : null, freeBallSource: fbOut ? fbOut.source : null, possessionDelay, passiveTacticsTeams }, events };
+  return { comNotices, board: { pieces: finalPieces, snapshot, freeBallHex, freeBallLastTouchedTeam: fbOut ? fbOut.lastTouchedTeam : null, freeBallLastTouchedPieceId: fbOut ? fbOut.lastTouchedPieceId : null, freeBallSource: fbOut ? fbOut.source : null, possessionDelay, passiveTacticsTeams, passiveStreak }, events };
 }
 // ============================================================
 // E4: コマの特性 (個性) — 設計書: FCMS_E4_コマ特性_設計_2026-12-09.md
@@ -1373,6 +1376,67 @@ function updateIntentsAfterTurn(snapshot, events, finalPieces, turnStartHolderTe
     for(const [, text] of lines.slice(0, 2)) INTENT_NOTICES.push((team === 'away' ? '相手' : '自軍') + ' ' + text);
   }
 }
+// Extend a planned pass using only the pre-turn board. A runner may move
+// into space on the final leg. Earlier receivers must stay available.
+function extendRoute(board, team, ballSeq, locked, orders, previewOf, intentRec){
+  if(ballSeq.length!==1 || ballSeq[0].type!=='pass') return;
+  const pieces=board.pieces, dir=team==='home'?1:-1;
+  const mine=pieces.filter(p=>p.team===team), foes=pieces.filter(p=>p.team!==team);
+  const id=COM_STATE.managers[team], risk=managerOf(team)?.riskMul||1;
+  const danger=buildZocMap(pieces,opp(team));
+  const occupied=new Set(pieces.map(p=>key(p.col,p.row)));
+  const depth=h=>team==='home'?h.row:33-h.row;
+  let from=mine.find(p=>p.id===ballSeq[0].targetPieceId);
+  // Each iteration consumes a different teammate, without a pass count cap.
+  while(from && !inShootZone(from,team)){
+    const line=getOffsideLine(foes,team==='away',from.row);
+    let best=null, top=id==='cautious'?5:3;
+    function consider(p,h,run){
+      const gain=(h.row-from.row)*dir;
+      if(gain<1 || hexDistance(from,h)>(run?throughRange(from):accuratePassRange(from)))return;
+      if(run && (occupied.has(key(h.col,h.row)) || danger.has(key(h.col,h.row))))return;
+      const path=hexLinePath(from,h);
+      const marked=path.filter(c=>danger.has(key(c.col,c.row))).length;
+      const central=Math.abs(h.col-10.5)<4;
+      const switchWing=(from.col-10.5)*(h.col-10.5)<0;
+      const space=Math.min(4,...foes.map(e=>hexDistance(e,h)));
+      const style=id==='central'?(central?2:-1):
+        id==='wide'?(depth(h)>=19?(central?3:-1):(central?-1:2)):
+        id==='reverse'?(switchWing?2:0):
+        id==='idealist'?gain*.3:
+        id==='adapter'?space*.55:0;
+      const score=gain+style+space*.55-marked*2*risk-(run?2*risk:0)
+        +(inShootZone(h,team)&&!run?2:0);
+      if(score>top){top=score;best={p,h,run}}
+    }
+    for(const p of mine){
+      if(locked.has(p.id)||p.position==='GK'||(p.row-line)*dir>0)continue;
+      consider(p,p,false);
+      // Probe straight and diagonal runs within the player's movement range.
+      const range=getMovementRange(p,false);
+      for(let step=2;step<=range;step++)for(const dx of [-1,0,1]){
+        const h={col:p.col+dx,row:p.row+dir*step};
+        if(h.col<0||h.col>=COLS||h.row<0||h.row>=ROWS||hexDistance(p,h)>range)continue;
+        consider(p,h,true);
+      }
+    }
+    if(!best)break;
+    const {p,h,run}=best, target={col:h.col,row:h.row};
+    locked.add(p.id);
+    intentRec[p.id]='receive';
+    if(run){
+      orders.push({type:'move',pieceId:p.id,target});
+      ballSeq.push({type:'throughPass',pieceId:from.id,target});
+      break;
+    }
+    ballSeq.push({type:'pass',pieceId:from.id,target,targetPieceId:p.id});
+    if(previewOf(p)>=AI_PARAMS.shootThreshold-(traitOf(p)==='finisher'?5:0)){
+      ballSeq.push({type:'shoot',pieceId:p.id,target:goalCoord(team)});
+      break;
+    }
+    from=p;
+  }
+}
 function generateAIOrders(board, team){
   const pieces = board.pieces;
   const intentRec = {}; const intentDest = [];
@@ -1427,6 +1491,10 @@ function generateAIOrders(board, team){
         pScore += deepClearAdj(team, holder, c, pathZ1, pathZ2);
         pScore += lineBreakAdj(team, holder, c);
         pScore += finalThirdAdj(team, c);
+        if(COM_STATE.managers[team]==='wide' && Math.abs(holder.col-10.5)>=4
+           && (team==='home'?holder.row:33-holder.row)>=18 && Math.abs(c.col-10.5)<4 && rp>=0){
+          pScore+=9;
+        }
         if(designatedId && c.id === designatedId) pScore += INTENT_PARAMS.matchBonus;
       } else pScore = score;
       if(pScore > pickScore){ pickScore = pScore; pick = c; pickPreview = rp; pickProgress = progress; }
@@ -1491,6 +1559,7 @@ function generateAIOrders(board, team){
       else if(best){ ballSeq.push({ pieceId: holder.id, type:'pass', target:{ col:best.col, row:best.row }, targetPieceId: best.id }); locked.add(holder.id); locked.add(best.id); }
       else locked.add(holder.id);
     }
+    extendRoute(board,team,ballSeq,locked,orders,previewOf,intentRec);
   }
   if(holder && holder.team === team){ intentRec[holder.id] = 'carry'; const passOrd = ballSeq.find(o => o.type === 'pass' && o.targetPieceId); if(passOrd) intentRec[passOrd.targetPieceId] = 'receive'; }
   let coverIds0 = new Set();
@@ -1537,7 +1606,14 @@ function generateAIOrders(board, team){
         let tcol = p.col;
         if(mgr){
           let shift = 0;
-          if(mgr.guardLane){ const gc = mgr.guardLane === 'C' ? LANE_CENTER.C : (p.col <= 10 ? LANE_CENTER.L : LANE_CENTER.R); shift += Math.max(-mgr.guardPull, Math.min(mgr.guardPull, gc - p.col)); }
+          if(mgr.guardLane){
+            // Wide teams still screen the goal. Central teams fan out against a wide ball.
+            const centralBall=Math.abs(holder.col-10.5)<4;
+            const protectMiddle=mgr.guardLane==='C' ? centralBall||holderDepth<=12
+              : holderDepth<=16 && (centralBall||p.position==='DF');
+            const gc=protectMiddle?LANE_CENTER.C:(p.col<=10?LANE_CENTER.L:LANE_CENTER.R);
+            shift+=Math.max(-mgr.guardPull,Math.min(mgr.guardPull,gc-p.col));
+          }
           const al = COM_STATE.alert[team];
           if(al && al.pull > 0){
             let ac;
@@ -2302,7 +2378,7 @@ function buildLog(events){
     if(e.type==='OFFSIDE') h += '<div class="judge"><span class="ng">オフサイド</span> ' + L(e.receiverId) + (e.result.isGrayZone ? '（グレーゾーン50%／出目' + e.result.grayZoneRoll + '）' : '（確定）') + '</div>';
     if(e.type==='LOOSE_BALL') h += '<div class="judge">フリーボール争奪：' + (e.acquiredBy ? L(e.acquiredBy) + ' が取得' : '誰も拾えず継続') + '</div>';
     if(e.type==='BATTLE_DELAY') h += '<div class="judge"><span class="ng">遅延行為</span>：自陣保持が3ターン続いたため、ボールは相手GKへ</div>';
-    if(e.type==='PASSIVE_TACTICS') h += '<div class="judge">消極的戦術：' + (e.team==='home'?'白':'黒') + ' は次ターン、相手のタックル・パスカットが +10 になります</div>';
+    if(e.type==='PASSIVE_TACTICS') h += '<div class="judge">自陣深くに9人以上が3手以上続いたため消極的戦術：' + (e.team==='home'?'白':'黒') + ' は次ターン、相手のタックル・パスカットが +10 になります</div>';
     if(e.type==='ZOC_STOP') h += '<div class="judge">' + L(e.pieceId) + ' は ' + L(e.zocOwnerId) + ' のZOCで停止</div>';
   }
   return h || '<div class="judge">このターンは判定がありませんでした</div>';
