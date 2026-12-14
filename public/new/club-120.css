@@ -175,3 +175,98 @@ nav button,nav button:hover,nav button:focus-visible{font-size:18px;color:#ffe6b
  #duel,.duel{font-size:11px;gap:8px}
  .rules label{min-width:0}
 }
+
+.pocketTitle,#phoneBar{display:none}
+@media(max-width:760px),(max-height:540px) and (orientation:landscape){
+ #home{position:relative;inset:auto;aspect-ratio:auto;width:100%;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#041a15aa,#06191377 30%,#061913fa 72%),url(fc8a.jpg) right center/auto 100% no-repeat;isolation:isolate}
+ #home .lobby{top:12px;right:12px;font-size:13px;padding:12px}
+ .pocketTitle{display:block;margin:64px 0 14vh;color:#f5e2b8;text-shadow:0 2px 10px #000}
+ .pocketTitle small{letter-spacing:.4em}.pocketTitle h1{font-size:clamp(22px,8vw,42px);margin:.3em 0}
+ #home nav{position:static;display:grid;width:min(86%,390px);height:auto;gap:12px;margin-bottom:36px}
+ #home nav button,#home nav button:is(:hover,:focus-visible){color:#f4e4c5;font-size:18px;background:#102e26ed;border:1px solid #b59862;min-height:52px}
+ #home nav button:first-child,#start,#confirmBtn{color:#16231e;background:linear-gradient(#f6e1b0,#cfac6d);font-weight:bold}
+ #rivals,#editor{padding:10px 0 16px}
+ #rivals h1{margin:.35em 0 .65em}#rivals p{margin:10px 0}
+ #cards strong{word-break:normal;overflow-wrap:anywhere;text-wrap:balance}
+ #rivals .rules{margin:8px 0;gap:6px;display:grid}
+ #rivals select{width:calc(100vw - 70px);min-height:42px;font-size:14px;padding:5px}
+ #rivals label{padding:3px 0}
+ #start{position:sticky;bottom:6px;min-height:48px;width:94%;box-shadow:0 4px 12px #061813}
+ #editor main{padding-top:6px}#editor header{padding-bottom:6px}
+ #editor aside{padding:8px;border:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ #editor aside>*{min-width:0;margin:0}#editor aside :is(#ability,p,#cloud,#choices,[data-handler="4"]){grid-column:1/-1}
+ #editor aside hr{display:none}#editor #who{align-self:center;font-size:18px}
+ #editor #ability{padding:4px;font-size:13px}#editor #ability strong{display:inline;margin-right:8px}
+ #editor :is(input,select,button){min-height:42px;padding:6px}
+ #editor aside p:empty{display:none}#editor #kick{font-size:12px}
+ #app:not([hidden]){position:fixed;inset:0;width:100%;height:100dvh;max-width:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:42px 34px minmax(0,1fr) 42px 46px;gap:4px;padding:4px 6px max(5px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at top,#173e32,#071612);overflow:hidden;isolation:isolate}
+ #app>*{grid-column:1;min-width:0;min-height:0}
+ #app button,#app select{padding:5px 7px;font-size:14px;touch-action:manipulation}
+ #app #phoneBar{display:flex;gap:4px;grid-row:1;justify-self:start}
+ #phoneBar button{min-width:42px;color:#f4dca9;background:#122e29}
+ #app #matchMode{grid-row:1;align-self:center;justify-self:end;width:calc(100% - 150px);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+ #app #scorebar{display:flex;grid-row:2;flex-wrap:nowrap;margin:0;padding:3px 7px;font-size:12px;gap:4px;white-space:nowrap}
+ #app .teamH,#app .teamA{font-size:0}
+ #app .teamH:before,#app .teamA:before{content:'白';font-size:12px}
+ #app .teamA:before{content:'黒'}
+ #app #boardWrap{grid-row:3;position:relative;top:auto;place-self:center;border:2px solid #a38753;width:100%;height:100%;container-type:size;aspect-ratio:auto;background:#0a211b}
+ #app #board{width:min(100cqh,56.4cqw);height:min(100cqw,177.31cqh)}
+ #app #camBtns{grid-row:4;justify-self:end;margin:0;gap:4px;flex-wrap:nowrap}
+ #app #camBtns button{flex:none;width:42px;padding:0;font-size:0}
+ #camBtns button:after{font-size:14px}
+ #camIn:after{content:'＋'}#camOut:after{content:'−'}#camAll:after{content:'全体'}
+ #app #guide{grid-row:4;align-self:center;margin:0 142px 0 2px;font-size:13px;line-height:1.35;text-align:left;max-height:42px;overflow:auto}
+ #guide .sub{display:none}
+ #app #confirmRow,#app #review{grid-row:5;margin:0;padding:0;gap:5px;flex-wrap:nowrap}
+ #app #confirmBtn{flex:2;font-size:16px}
+ #app #review{display:flex}#app #review button{flex:1;white-space:nowrap;padding:3px;font-size:13px}
+ #app #actions{position:fixed;z-index:6;margin:0;gap:3px;background:#071813ef;border-radius:6px;box-shadow:0 3px 12px #0008;flex-wrap:nowrap;padding:3px;max-width:96vw}
+ #app #actions button{font-size:13px;white-space:nowrap;min-height:44px;background:#143d31;flex:auto}
+ #app #actions:empty,#app.choosing #actions{display:none}
+ #app #unorderedList{position:absolute;z-index:9;inset:74px 5px auto;max-height:55dvh;overflow:auto}
+ #app #unorderedList button{min-height:44px;min-width:44px}
+ #app #ticker{display:none;position:static;margin:0;grid-row:4/6;align-items:center;gap:4px;padding:4px;flex-wrap:wrap;overflow:auto}
+ #app #ticker #caption{flex:1;line-height:1.3;font-size:14px}
+ #app #ticker #holding{width:100%;font-size:12px}
+ #app #ticker #pace{min-height:38px}
+ #app #ticker #replayBtn{display:none}
+ #app[data-phase="replay"] #ticker{display:flex}
+ #app[data-phase="replay"] :is(#camBtns,#guide,#confirmRow),#app.spectating :is(#undoBtn,#clearBtn){display:none}
+ #app:has(#review:not([hidden])) #ticker{grid-row:4}
+ #app:has(#review:not([hidden])) #holding{display:none}
+ #app #auto{grid-row:5;justify-self:start;z-index:2;width:42%}
+ #app.spectating #confirmRow{margin-left:44%}
+ #app.spectating[data-phase="replay"] #auto:not([hidden]){display:block;grid-row:1;justify-self:end;width:calc(100% - 150px);font-size:12px}
+ #app.spectating[data-phase="replay"]:has(#auto:not([hidden])) #matchMode{visibility:hidden}
+ #app #result{position:absolute;inset:35% 5% auto;z-index:12;box-shadow:0 0 0 100vmax #0009}
+ #app #sheet{color:var(--txt);background:#0d241e;border:1px solid #b99b62;width:min(94vw,510px);max-height:92dvh;padding:10px;border-radius:10px}
+ #sheet::backdrop{background:#020a08bb}
+ #sheet form{text-align:right;padding-bottom:6px}#sheetBody{max-height:calc(90dvh - 74px);overflow:auto;overscroll-behavior:contain;position:relative}
+ #sheetBody>*{margin:8px auto}#sheetBody details{text-align:left;padding:12px 4px;border-top:1px solid var(--line)}
+ #sheetBody select{max-width:70vw}#sheetBody #matchbar{display:grid}
+ #app #sheet button{min-height:42px;padding:7px 12px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #app svg#board{width:min(100cqw,56.4cqh);height:min(100cqh,177.31cqw);transform:translate(-50%,-50%)}
+ #board .pieceG>text{transform:none}
+}
+@media(max-height:540px) and (orientation:landscape),(max-width:760px) and (orientation:landscape){
+ #home{flex-direction:row;gap:5vw;background-size:100% 100%,165% auto}
+ #home .pocketTitle{margin:0;font-size:12px}#home h1{font-size:4vw}#home nav{width:38%;margin:44px 0 0}
+ #app:not([hidden]){grid-template-columns:minmax(0,1fr) clamp(215px,32vw,310px);grid-template-rows:42px 28px 36px minmax(0,1fr) 42px 46px;gap:5px}
+ #app>*{grid-column:2}
+ #app #boardWrap{grid-column:1;grid-row:1/-1}
+ #app #phoneBar{justify-self:stretch}#app #phoneBar button{flex:1}
+ #app.spectating[data-phase="replay"] #auto:not([hidden]){grid-row:2;width:100%;min-height:28px;height:28px}
+ #app #matchMode{grid-row:2;width:100%;text-align:center}
+ #app #scorebar{grid-row:3;font-size:11px;padding:2px}
+ #app #guide{grid-row:4;margin:0;text-align:center;max-height:100%}
+ #app #camBtns{grid-row:5;justify-self:stretch}
+ #app #camBtns button{flex:1}
+ #app #confirmRow,#app #auto,#app #review{grid-row:6}
+ #app #review button{white-space:normal;font-size:12px}
+ #app #ticker,#app:has(#review:not([hidden])) #ticker{grid-row:4/6}
+ #app #actions{max-width:calc(100vw - 228px)}
+ #app button{font-size:12px;padding:4px}#app #confirmBtn{font-size:14px}
+ #editor main{display:flex}#editor #field{width:49vw}#editor aside{width:47vw}
+}

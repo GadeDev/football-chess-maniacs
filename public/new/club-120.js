@@ -1574,6 +1574,7 @@ const PIECE_IMGS = {};
 // UI: 本番 FootballChess の流儀 (ヘッダー/ガイド/盤面/行動/金の確定)
 // ピッチは縦向き (自軍ゴール下・相手ゴール上)
 // ============================================================
+const phone=matchMedia('(max-width: 760px), (max-height: 540px) and (orientation: landscape)');
 const HS = 11, BW = 379, BH = 672;
 const cx = col => HS + 16.5 * col;
 const cyRaw = (col, row) => HS * Math.sqrt(3) * (row + 0.5 * (col & 1)) + HS;
@@ -1693,7 +1694,7 @@ document.addEventListener('pointerdown', () => { if(S && S.phase !== 'ended') SN
 // ============================================================
 const CAM = { x: 0, y: 0, w: BW };
 let camAnim = null, camMoved = false;
-function applyCam(){ $('board').setAttribute('viewBox', `${CAM.x} ${CAM.y} ${CAM.w} ${CAM.w * BH / BW}`); }
+function applyCam(){ $('board').setAttribute('viewBox', `${CAM.x} ${CAM.y} ${CAM.w} ${CAM.w * BH / BW}`); anchorActions(); }
 function clampCam(){ const h = CAM.w * BH / BW; CAM.x = Math.max(0, Math.min(BW - CAM.w, CAM.x)); CAM.y = Math.max(0, Math.min(BH - h, CAM.y)); }
 function setCam(x, y, w, animate = true){
   w = Math.max(90, Math.min(BW, w));
@@ -1722,9 +1723,9 @@ function focusHex(col, row, w = 165){
 }
 function camReset(animate = true){ setCam(0, 0, BW, animate); }
 function maybeFocus(id){
-  if(window.innerWidth > 900) return;
+  if(!phone.matches && window.innerWidth > 900) return;
   const p = pieceById(id);
-  if(p) focusHex(p.col, p.row, 165);
+  if(p) focusHex(p.col,p.row,Math.min(CAM.w,phone.matches?190:165));
 }
 function svgPoint(clientX, clientY){
   const svg = $('board');
@@ -1736,9 +1737,10 @@ function svgPoint(clientX, clientY){
   const pointers = new Map();
   let dragStart = null, pinchStart = null;
   svg.addEventListener('pointerdown', e => {
+    if(camAnim)cancelAnimationFrame(camAnim);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if(pointers.size === 1){ dragStart = { x: e.clientX, y: e.clientY, cam: { x: CAM.x, y: CAM.y } }; camMoved = false; }
-    if(pointers.size === 2){ const [a, b] = [...pointers.values()]; pinchStart = { d: Math.hypot(a.x - b.x, a.y - b.y), w: CAM.w }; dragStart = null; }
+    if(pointers.size === 2){ const [a, b] = [...pointers.values()]; pinchStart = { d: Math.hypot(a.x - b.x, a.y - b.y), w: CAM.w, point:svgPoint((a.x+b.x)/2,(a.y+b.y)/2) };camMoved=true; dragStart = null; }
   });
   window.addEventListener('pointermove', e => {
     if(!pointers.has(e.pointerId)) return;
@@ -1746,7 +1748,13 @@ function svgPoint(clientX, clientY){
     if(pinchStart && pointers.size === 2){
       const [a, b] = [...pointers.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if(d > 0){ const mid = svgPoint((a.x + b.x) / 2, (a.y + b.y) / 2); zoomAt(mid, pinchStart.w * pinchStart.d / d); }
+      if(d>0){
+        const x=(a.x+b.x)/2,y=(a.y+b.y)/2;
+        zoomAt(svgPoint(x,y),pinchStart.w*pinchStart.d/d);
+        const mid=svgPoint(x,y);
+        CAM.x+=pinchStart.point.x-mid.x; CAM.y+=pinchStart.point.y-mid.y;
+        clampCam();applyCam();
+      }
       camMoved = true;
       return;
     }
@@ -1754,9 +1762,9 @@ function svgPoint(clientX, clientY){
       const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
       if(Math.abs(dx) + Math.abs(dy) > 7) camMoved = true;
       if(camMoved){
-        const rect = svg.getBoundingClientRect();
-        CAM.x = dragStart.cam.x - dy * (CAM.w / rect.height);
-        CAM.y = dragStart.cam.y + dx * ((CAM.w * BH / BW) / rect.width);
+        const from=svgPoint(dragStart.x,dragStart.y),to=svgPoint(e.clientX,e.clientY);
+        CAM.x=dragStart.cam.x+from.x-to.x;
+        CAM.y=dragStart.cam.y+from.y-to.y;
         clampCam(); applyCam();
       }
     }
@@ -1764,6 +1772,10 @@ function svgPoint(clientX, clientY){
   const endPointer = e => {
     pointers.delete(e.pointerId);
     if(pointers.size < 2) pinchStart = null;
+    if(pointers.size===1 && camMoved){
+      const point=[...pointers.values()][0];
+      dragStart={...point,cam:{x:CAM.x,y:CAM.y}};
+    }
     if(pointers.size === 0){ dragStart = null; setTimeout(() => { camMoved = false; }, 0); }
   };
   window.addEventListener('pointerup', endPointer);
@@ -2136,6 +2148,11 @@ function cancelOpsFor(id){
 }
 // ---------- 画面の部品 ----------
 function renderChrome(){
+  $('app').dataset.phase=S.phase;
+  $('app').classList.toggle('spectating',watching);
+  $('app').classList.toggle('choosing',!!S.mode);
+  if(S.phase!=='input')$('unorderedList').style.display='none';
+  if(S.phase!=='input' && $('sheet').open)$('sheet').close();
   $('scoreText').textContent = S.scoreH + ' - ' + S.scoreA;
   const half = S.turn <= S.half1Turns ? 1 : 2;
   const tih = half === 1 ? S.turn : S.turn - S.half1Turns;
@@ -2146,6 +2163,12 @@ function renderChrome(){
   $('guide').innerHTML = guideText();
   $('chip').innerHTML = chipText();
   renderActions();
+  if(phone.matches){
+    const p=S.selectedId && pieceById(S.selectedId);
+    $('players').textContent=p?Number(p.id.slice(1))+'番':'選手';
+    $('guide').innerHTML=$('guide').innerHTML.replace('（取り消すときは下のボタン）','');
+    requestAnimationFrame(anchorActions);
+  }
   $('confirmBtn').disabled = S.phase !== 'input';
   $('confirmBtn').textContent=watching?'次の手を見る':'指示確定';
   $('resetBtn').disabled=S.phase!=='input'&&S.phase!=='ended';
@@ -2863,3 +2886,49 @@ try{
     $('cloud').hidden=false;
   }).catch(()=>{$('notice').textContent='会員枠の取得に失敗しました。'});
 }catch{}
+
+// Use the current SVG transform, including zoom, for the piece menu.
+function anchorActions(){
+  if(!phone.matches||!S?.selectedId||S.phase!=='input'||S.mode)return;
+  const menu=$('actions'),piece=pieceEls.get(S.selectedId);
+  if(!piece||!menu.childElementCount)return;
+  const r=piece.querySelector('circle').getBoundingClientRect();
+  const b=$('board').getBoundingClientRect();
+  const x=r.left+r.width/2,y=r.top+r.height/2;
+  const visible=x>=b.left && x<=b.right && y>=b.top && y<=b.bottom;
+  menu.style.visibility=visible?'visible':'hidden';
+  menu.style.left=Math.round(Math.max(b.left+2,Math.min(b.right-menu.offsetWidth-2,x-menu.offsetWidth/2)))+'px';
+  menu.style.top=Math.round(y>(b.top+b.bottom)/2?r.top-menu.offsetHeight-12:r.bottom+12)+'px';
+}
+const panelNodes=[document.querySelector('#app .brand'),$('duel'),$('mgrInfo'),$('chip'),
+  $('shootInfo'),$('replayBtn'),...document.querySelectorAll('#app > details'),$('matchbar'),$('sndBtn')];
+const panelHomes=panelNodes.map(node=>{
+  const marker=document.createComment('desktop');
+  node.before(marker);return marker;
+});
+function layoutClub(){
+  if($('sheet').open)$('sheet').close();
+  if(phone.matches){
+    $('sheetBody').append(...panelNodes);
+  }else{
+    panelNodes.forEach((node,i)=>panelHomes[i].after(node));
+    $('actions').removeAttribute('style');
+  }
+  requestAnimationFrame(anchorActions);
+}
+function openSheet(node){
+  if(node.tagName==='DETAILS')node.open=true;
+  $('sheet').showModal();
+  $('sheetBody').scrollTop=Math.max(0,node.offsetTop-$('sheetBody').offsetTop-8);
+}
+$('more').onclick=()=>openSheet(panelNodes[0]);
+$('players').onclick=()=>{
+  if(S.selectedId)openSheet($('chip'));
+  else $('ordersCount').click();
+};
+$('last').onclick=()=>{$('story').parentElement.open=true;openSheet($('replayBtn'))};
+$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()};
+$('board').addEventListener('click',()=>{$('unorderedList').style.display='none'},true);
+phone.addEventListener('change',layoutClub);
+window.addEventListener('resize',()=>requestAnimationFrame(anchorActions));
+layoutClub();
