@@ -393,7 +393,7 @@ function AppShell() {
             scoreHome={matchEndData.scoreHome}
             scoreAway={matchEndData.scoreAway}
             myTeam={matchEndData.myTeam}
-            reason={matchEndData.reason}
+            reason={matchEndData.reason} forfeit={matchEndData.forfeit}
             stats={matchEndData.stats}
             mvp={matchEndData.mvp}
             gameMode={gameMode}

@@ -76,6 +76,8 @@ export interface GameState {
   turnStartedAt: number | null;
   /** 今ターンの指示 */
   orders: Map<string, OrderData>;
+  previousPlan?: GameState;
+  passes?: OrderData[];
   /** 選択中のコマID */
   selectedPieceId: string | null;
   /** 現在のアクションモード */
@@ -92,8 +94,9 @@ export interface GameState {
 
 /** WebSocketメッセージ型 */
 export type WsMessage =
+  | {type:'CLUB_CLOCK';turn:number;bank:number;delay:number;left:number;locked:boolean}
   | { type: 'TURN_RESULT'; turn: number; board: GameState['board']; scoreHome: number; scoreAway: number; events: GameEvent[] }
-  | { type: 'MATCH_END'; reason: string; scoreHome: number; scoreAway: number }
+  | { type: 'MATCH_END'; disconnectLoser?: Team; reason: string; scoreHome: number; scoreAway: number }
   | { type: 'OPPONENT_DISCONNECTED'; graceSeconds: number }
   | { type: 'RECONNECT'; state: { turn: number; board: GameState['board']; scoreHome: number; scoreAway: number } }
   | { type: 'INPUT_ACCEPTED'; turn: number }
@@ -199,7 +202,8 @@ export interface MatchEndData {
   scoreHome: number;
   scoreAway: number;
   myTeam: Team;
-  reason: 'completed' | 'disconnect';
+  reason: 'completed' | 'disconnect' | 'timeout';
+  forfeit?: Team;
   stats: MatchStats;
   mvp: MvpInfo | null;
   /** リプレイ用の全ターン記録（COM対戦でクライアント録画。無い場合あり） */

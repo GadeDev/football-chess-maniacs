@@ -63,6 +63,7 @@ export function processTurn(
   homeOrders: Order[],
   awayOrders: Order[],
   context: BoardContext,
+  followRoute = false,
 ): TurnResult {
   const allEvents: GameEvent[] = [];
 
@@ -124,15 +125,33 @@ export function processTurn(
   // フェーズ2: ボール処理
   // フェーズ1 完了後の盤面を使用
   // ──────────────────────────────────────────────────────────
-  const phase2 = processBall(phase1.pieces, allOrders, context, { passivePenaltyTeams });
-  allEvents.push(...phase2.events);
-
-  // ──────────────────────────────────────────────────────────
-  // フェーズ3: 特殊判定（オフサイド）
-  // フェーズ0 スナップショットを基準に判定
-  // ──────────────────────────────────────────────────────────
-  const phase3 = processSpecial(phase2.pieces, snapshot, phase2.deliveredPass);
-  allEvents.push(...phase3.events);
+  // Resolve each receiving player's instruction only after successful delivery.
+  // A cut, offside or a change of possession ends the planned route.
+  const pending = allOrders.filter(o=>['pass','shoot','throughPass'].includes(o.type));
+  let cursor=0;
+  let routePieces = phase1.pieces;
+  function nextOrders(): Order[] {
+    if (!followRoute) return allOrders;
+    const owner = routePieces.find(p=>p.hasBall);
+    if (!owner) return [];
+    const order=pending[cursor++];
+    if (order?.pieceId!==owner.id) return [];
+    if (order.type==='pass' && order.targetPieceId) {
+      const receiver=routePieces.find(p=>p.id===order.targetPieceId && p.team===owner.team && p.id!==owner.id);
+      return receiver ? [{...order,target:receiver.coord}] : [];
+    }
+    return [order];
+  }
+  let phase2, phase3;
+  do {
+    phase2 = processBall(routePieces, nextOrders(), context, { passivePenaltyTeams });
+    phase3 = processSpecial(phase2.pieces, snapshot, phase2.deliveredPass);
+    allEvents.push(...phase2.events,...phase3.events);
+    routePieces = phase3.pieces;
+    const pass = phase2.deliveredPass;
+    if (!followRoute || !pass || phase3.events.length || pending[cursor]?.pieceId!==pass.receiverId ||
+        !routePieces.some(p=>p.id===pass.receiverId && p.hasBall)) break;
+  } while (cursor<pending.length);
 
   // ──────────────────────────────────────────────────────────
   // フェーズ2後: スルーパスでフリーボールが発生したかチェック

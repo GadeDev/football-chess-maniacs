@@ -12,7 +12,8 @@ interface ResultScreenProps {
   scoreHome: number;
   scoreAway: number;
   myTeam: Team;
-  reason: 'completed' | 'disconnect';
+  reason: 'completed' | 'disconnect' | 'timeout';
+  forfeit?: 'home'|'away';
   stats: MatchStats;
   mvp: MvpInfo | null;
   gameMode: 'ranked' | 'casual' | 'com' | 'comVsCom';
@@ -42,12 +43,12 @@ function formatStat(stats: MatchStats, key: keyof MatchStats, team: 'home' | 'aw
 }
 
 export default function ResultScreen({
-  scoreHome, scoreAway, myTeam, reason, stats, mvp, gameMode, onNavigate, showFormationBanner = false,
+  scoreHome, scoreAway, myTeam, reason, forfeit, stats, mvp, gameMode, onNavigate, showFormationBanner = false,
 }: ResultScreenProps) {
   const myScore = myTeam === 'home' ? scoreHome : scoreAway;
   const opScore = myTeam === 'home' ? scoreAway : scoreHome;
-  const resultKey = myScore > opScore ? 'result.win' : myScore < opScore ? 'result.lose' : 'result.draw';
-  const resultColor = myScore > opScore ? '#ffd700' : myScore < opScore ? '#666' : '#aaa';
+  const resultKey = forfeit ? (forfeit===myTeam?'result.lose':'result.win') : myScore > opScore ? 'result.win' : myScore < opScore ? 'result.lose' : 'result.draw';
+  const resultColor = resultKey==='result.win' ? '#ffd700' : resultKey==='result.lose' ? '#666' : '#aaa';
 
   return (
     <div style={{
@@ -63,7 +64,8 @@ export default function ResultScreen({
         {t(resultKey)}
       </div>
 
-      {reason === 'disconnect' && (
+      {reason==='timeout' && <div>TIME OUT · {forfeit?.toUpperCase()}</div>}
+      {reason === 'disconnect' && forfeit!==myTeam && (
         <div style={{ fontSize: 14, color: '#cc8800' }}>{t('result.opponent_disconnected')}</div>
       )}
 
