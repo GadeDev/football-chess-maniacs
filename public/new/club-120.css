@@ -95,9 +95,6 @@ aside{background:#101b22;width:30%;padding:2em 1em}
 aside input,aside select{width:100%;margin:5px auto}
 small,hr{color:#dab879;letter-spacing:.14em}
 hr{margin:1em;border:0;border-top:1px solid var(--line)}
-#cards{display:flex;gap:2%;justify-content:center}
-#cards button{width:min(30%,40vh);padding:.4em;background:#0b241e}
-#cards i{display:block;width:100%;aspect-ratio:.86;background-image:url(da8f.jpg);background-size:390% auto;background-position:var(--x) 43%;margin-bottom:.8em}
 #cards [aria-pressed=true]{outline:2px solid #dfbc79;box-shadow:0 0 20px #e0bb643d}
 #rivals p,#notice{font-size:.8em;color:#decba9}
 #app{max-width:min(98vw,133vh);text-align:center}
@@ -109,7 +106,7 @@ svg#board{position:absolute;left:50%;top:50%;width:56.4cqw;height:100cqw;transfo
 #scorebar{font-size:16px}
 #howto,#entries,#log{text-align:left;line-height:1.7}
 #entries{max-width:800px;margin:auto}
-@media(max-width:760px){main{display:block}#field,aside{width:100%}aside{padding:1em}#cards button{width:31%;font-size:12px}#app{max-width:100%}#scorebar{font-size:12px}}
+@media(max-width:760px){main{display:block}#field,aside{width:100%}aside{padding:1em}#app{max-width:100%}#scorebar{font-size:12px}}
 #ticker{display:flex;gap:.6em;align-items:center;background:#101b22;border-block:1px solid #80663f;padding:.3em;position:sticky;top:0;z-index:5}
 #ticker #caption{flex:1;font-size:clamp(14px,1.24vw,20px);margin:0;line-height:1.55}
 #holding,#pace{font-size:13px;color:#e8d3a3}
@@ -127,7 +124,6 @@ svg#board{position:absolute;left:50%;top:50%;width:56.4cqw;height:100cqw;transfo
 .lobby{position:absolute;right:2%;top:3%;color:#fff3d1;background:#071b16e8;padding:.6em 1em;text-decoration:none;border:1px solid #ab9359}
 .rules{margin:1em auto;display:flex;gap:1em;justify-content:center;align-items:center;flex-wrap:wrap;font-size:.85em}
 .rules input{width:auto}#matchMode{color:#ffe1a1;font-variant-numeric:tabular-nums}
-#cards button{width:min(30%,33vh)}
 @media(max-width:700px) and (orientation:portrait){
 #home{top:8vh;bottom:auto;width:100vw}nav{top:105%;width:86%;left:7%;height:auto;gap:10px}
 nav button,nav button:hover,nav button:focus-visible{font-size:18px;color:#ffe6bd;background:#103d32;border:1px solid #ab9359}
@@ -161,3 +157,21 @@ nav button,nav button:hover,nav button:focus-visible{font-size:18px;color:#ffe6b
 #review{padding:6px 0}
 #review button{padding:7px 9px}
 #cloud{line-height:2.5}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:890px;margin:0 auto}
+#cards button{background:linear-gradient(135deg,#173d32,#0a201b);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:center;white-space:normal}
+#cards img{width:min(100%,17vh,160px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:1px solid #b19561;background:#13241f}
+#cards strong{font-family:serif;font-weight:500;line-height:1.45;font-size:clamp(13px,1.25vw,16px);color:#fff5df}
+#cards span{color:#d7bb84;font-size:12px;letter-spacing:.1em}
+#cards [aria-pressed=true]{background:linear-gradient(135deg,#255946,#143529)}
+#duel,.duel{display:flex;align-items:center;justify-content:center;gap:1.4em;color:#f1dfbc;font-size:13px;margin:6px auto}
+#duel span,.duel span{display:flex;align-items:center;gap:6px}
+#duel img,.duel img{width:34px;height:34px;border-radius:50%;border:1px solid #b19561}
+.rules select,#mgrSel{max-width:78vw}
+@media(max-width:640px){
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #cards img{width:80px}
+ #cards button{padding:8px 4px;gap:3px}
+ #cards strong{min-height:2.9em;display:flex;align-items:center}
+ #duel,.duel{font-size:11px;gap:8px}
+ .rules label{min-width:0}
+}
