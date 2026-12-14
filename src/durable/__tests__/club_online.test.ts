@@ -23,7 +23,7 @@ async function room(shape?:unknown){
     {KV:{get:async()=>shape},MATCH_RESULT_QUEUE:{send:(msg:unknown)=>queue.push(msg)},R2:{put:(k:string,s:string)=>map.set(k,JSON.parse(s))}} as any);
   const r=await session.fetch(new Request('https://game/init',{method:'POST',body:JSON.stringify({matchId:'test',homeUserId:'home',awayUserId:'away'})}));
   expect(r.status).toBe(200);
-  const play=(i:number,t:number)=>session.webSocketMessage(seats[i] as any,JSON.stringify({type:'TURN_INPUT',turn:t,match_id:'test',player_id:'',orders:[],timestamp:Date.now(),sequence:t-1,nonce:i+'-'+t,client_hash:''}));
+  const play=(i:number,t:number,orders:unknown[]=[])=>session.webSocketMessage(seats[i] as any,JSON.stringify({type:'TURN_INPUT',turn:t,match_id:'test',player_id:'',orders,timestamp:Date.now(),sequence:t-1,nonce:i+'-'+t,client_hash:''}));
   const ready=(i:number,shape:unknown=null)=>session.webSocketMessage(seats[i] as any,JSON.stringify({type:'HALF_READY',turn:map.get('gameState').turn,shape}));
   return {session,map,messages,queue,play,seats,ready};
 }
@@ -164,4 +164,32 @@ it('still enforces the disconnect deadline during the interval',async()=>{
   vi.setSystemTime(map.get('alarm'));
   await session.alarm();
   expect(queue[0]).toMatchObject({reason:'disconnect',disconnectLoser:'away'});
+});
+
+it.each([15,25,29.35])('accepts both sets of 11 orders for 120 turns at %s seconds per turn',async seconds=>{
+  const {session,map,play,queue,messages}=await room();
+  const start=Date.now();
+  for(let turn=1;turn<=120;turn++){
+    const s=map.get('gameState');
+    vi.setSystemTime(s.turnStartedAt+seconds*1000);
+    for(const [i,team] of ['home','away'].entries()){
+      const orders=s.board.pieces.filter((p:{team:string})=>p.team===team)
+        .map((p:{id:string;hasBall:boolean;coord:{col:number;row:number}})=>({
+          piece_id:p.id,action:p.hasBall?'dribble':'move',
+          target_hex:[p.coord.col,p.coord.row+(p.coord.row%2===0?1:-1)]
+        }));
+      await play(i,turn,orders);
+    }
+    const {inputs}=map.get('turn:'+String(turn).padStart(3,'0'));
+    expect(inputs.home.orders).toHaveLength(11);
+    expect(inputs.away.orders).toHaveLength(11);
+    if(turn===60){
+      vi.setSystemTime(map.get('alarm'));
+      await session.alarm();
+    }
+  }
+  expect(messages.filter(m=>m.type==='TURN_RESULT')).toHaveLength(240);
+  expect(queue[0].reason).toBe('completed');
+  // One opening delay, 119 restarts, full halftime including the last replay.
+  expect(Date.now()-start).toBe(seconds*120000+5000+119*3500+183000);
 });

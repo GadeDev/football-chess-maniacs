@@ -1,8 +1,8 @@
 // ============================================================
 // S5: 試合完走
-// カジュアルマッチをFULL TIMEまで完走 → 両者finished → スコア整合 →
+// ランクマッチをFULL TIMEまで完走 → 両者finished → スコア整合 →
 // レーティング永続化（/api/ranking に反映）を確認
-// 実行: node e2e/online_s5_fullmatch.mjs（3〜6分かかる）
+// 実行: node e2e/online_s5_fullmatch.mjs（120手＋ハーフタイム）
 // ============================================================
 
 import { startAuthKit } from './online/authkit.mjs';
@@ -40,10 +40,10 @@ const savedMatch = await A.page.evaluate(() => JSON.parse(sessionStorage.getItem
 check(savedMatch?.matchId?.startsWith('m_') && savedMatch?.gameMode === 'ranked',
   `rankedマッチはm_プレフィックス+mode=ranked (${savedMatch?.matchId?.slice(0, 10)}...)`);
 
-// FULL TIMEまで回す（最大45ターン分の安全弁）
+// FULL TIMEまで回す（最大130試行分の安全弁）
 let finished = false;
 let lastTurn = 0;
-for (let i = 0; i < 45 && !finished; i++) {
+for (let i = 0; i < 130 && !finished; i++) {
   const [sa, sb] = await Promise.all([readBoard(A.page), readBoard(B.page)]);
   if (sa?.status === 'finished' || sb?.status === 'finished') { finished = true; break; }
 
@@ -59,6 +59,13 @@ for (let i = 0; i < 45 && !finished; i++) {
   lastTurn = wa.turn;
   await Promise.all([issueMove(A.page), issueMove(B.page)]);
   await Promise.all([confirmTurn(A.page), confirmTurn(B.page)]);
+  if (lastTurn === 60) {
+    await Promise.all([A.page,B.page].map(async page=>{
+      const keep=page.getByRole('button',{name:'変更なしで確定',exact:true});
+      await keep.click({timeout:15000});
+      await page.locator('.fc-interval').waitFor({state:'hidden',timeout:20000});
+    }));
+  }
   await A.page.waitForTimeout(500);
 }
 check(finished, `FULL TIMEまで完走（最終確認ターン=${lastTurn}）`);
