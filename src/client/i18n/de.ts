@@ -639,6 +639,12 @@ const de: Dict = {
   // ----- Spielzeremonien / PK-Schießen -----
   'ceremony.kick_off': 'ANSTOSS',
   'ceremony.first_half': '1. Halbzeit',
+  'plan.next': 'Weiter',
+  'plan.auto': 'Automatik',
+  'plan.chain': 'Passfolge',
+  'plan.review': 'Befehle',
+  'plan.edit': 'Ändern',
+  'plan.warning': 'Beim Ändern eines Passes entfallen alle folgenden Ballaktionen.',
   'interval.ourKick': 'Anstoß für uns',
   'interval.theirKick': 'Anstoß für den Gegner',
   'interval.ourBall': 'Wir am Ball',

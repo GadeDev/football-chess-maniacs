@@ -640,6 +640,12 @@ const zhCN: Dict = {
   // ----- 比赛演出 / PK大战 -----
   'ceremony.kick_off': '开球',
   'ceremony.first_half': '第1半场',
+  'plan.next': '下一个',
+  'plan.auto': '自动选择',
+  'plan.chain': '连续传球',
+  'plan.review': '指令',
+  'plan.edit': '修改',
+  'plan.warning': '修改传球将取消之后的控球操作。',
   'interval.ourKick': '下半场由我方开球',
   'interval.theirKick': '下半场由对方开球',
   'interval.ourBall': '我方开球',

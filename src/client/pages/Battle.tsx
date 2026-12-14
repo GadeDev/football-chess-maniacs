@@ -5,6 +5,7 @@
 // ============================================================
 
 import React, { useCallback, useState, useEffect, useRef, useMemo } from 'react';
+import './orderReview.css';
 import {IntervalEditor, type IntervalData} from './IntervalEditor';
 import type { Page, GameEvent, HexCoord, ActionMode, PieceData, GameMode, Team, WsMessage, FormationData, MatchEndData, TurnPhase, TurnSnapshot, OrderData } from '../types';
 import CenterOverlay, { type OverlayItem } from '../components/CenterOverlay';
@@ -818,6 +819,8 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
   );
 
   // スマホ: 未指示コマ一覧展開（§2-2 指示カウントタップ）
+  const [chain,setChain]=useState(false);
+  const [autoNext,setAutoNext]=useState(false);
   const [showUnorderedList, setShowUnorderedList] = useState(false);
 
   // スマホ: 相手コマ情報ポップアップ（§2-3）
@@ -922,10 +925,13 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
   // 共通コールバック
   // ================================================================
 
-  const selectNextUnordered = useCallback(() => {
-    const unordered = myPieces.find((p) => !state.orders.has(p.id));
+  useEffect(()=>{setShowUnorderedList(false);setChain(false)},[state.turn,state.status]);
+  const selectNextUnordered = useCallback((skip?:string) => {
+    const index=myPieces.findIndex(p=>p.id===state.selectedPieceId);
+    const unordered = [...myPieces.slice(index+1),...myPieces.slice(0,index+1)]
+      .find(p=>p.id!==skip && !state.orders.has(p.id));
     if (unordered) dispatch({ type: 'SELECT_PIECE', pieceId: unordered.id });
-  }, [myPieces, state.orders, dispatch]);
+  }, [myPieces, state.orders, state.selectedPieceId, dispatch]);
 
   const handleSelectPiece = useCallback(
     (pieceId: string | null) => {
@@ -992,6 +998,10 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
         if (teammate) {
           // 味方コマ → パス: ボールを即座に移動し、パス元を命令済みに
           dispatch({ type: 'PASS_BALL', fromPieceId: state.selectedPieceId, toPieceId: teammate.id });
+          if(isMobile && clock && chain){
+            dispatch({type:'SELECT_PIECE',pieceId:teammate.id});
+            dispatch({type:'SET_ACTION_MODE',mode:'pass'});
+          }
         } else {
           return;
         }
@@ -1016,6 +1026,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
         dispatch({ type: 'ADD_ORDER', order: { pieceId: state.selectedPieceId, action: 'move', targetHex: coord } });
       }
 
+      if(isMobile && clock && autoNext && !hasBall) selectNextUnordered(selPiece.id);
       if (isMobile && navigator.vibrate) navigator.vibrate(20);
     },
     [
@@ -1026,7 +1037,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
       dispatch,
       isMobile,
       state.turnPhase,
-      passTargetHexes,
+      passTargetHexes, chain, clock, autoNext, selectNextUnordered,
       shootRangeHexes,
       highlightHexes,
       throughPassHexes,
@@ -1838,6 +1849,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
 
   const handleSetMode = useCallback(
     (mode: ActionMode) => {
+      if(mode!=='pass')setChain(false);
       dispatch({ type: 'SET_ACTION_MODE', mode });
     },
     [dispatch],
@@ -2311,6 +2323,14 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
   // ================================================================
   if (isMobile) {
     const unorderedPieces = myPieces.filter((p) => !state.orders.has(p.id));
+    const choosingReceiver=!!clock && state.actionMode==='pass' && selectedPiece?.hasBall;
+    const shortcuts=choosingReceiver?myPieces.filter(p=>passTargetHexes.some(h=>h.col===p.coord.col && h.row===p.coord.row)):unorderedPieces;
+    const number=(id:string)=>'#'+(Number(id.slice(1))||id);
+    const holder=myPieces.find(p=>p.hasBall);
+    const route=state.passes??[];
+    const reviewOrders=[...route,...Array.from(state.orders.values()).filter(o=>o.action!=='pass')];
+    const names={move:'action.move',dribble:'action.dribble',shoot:'action.shoot',pass:'action.pass',
+      throughPass:'action.through_pass',substitute:'action.sub',skill:'action.skill'} as const;
 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -2371,7 +2391,38 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
         </div>
 
         {/* §2-2 未指示コマ一覧（展開時） */}
-        {showUnorderedList && (
+        {clock && !isInputDisabled && <div className="orderTools">
+          <button disabled={!unorderedPieces.length} onClick={()=>{setShowUnorderedList(false);selectNextUnordered()}}>
+            {t('plan.next')} {unorderedPieces.length}
+          </button>
+          <button aria-pressed={autoNext} onClick={()=>setAutoNext(!autoNext)}>{autoNext?'✓ ':''}{t('plan.auto')}</button>
+          <button aria-pressed={chain} disabled={!holder && !chain} onClick={()=>{
+            setChain(!chain);
+            if(!chain && holder){
+              dispatch({type:'SELECT_PIECE',pieceId:holder.id});
+              dispatch({type:'SET_ACTION_MODE',mode:'pass'});
+            }else if(state.actionMode==='pass')dispatch({type:'SET_ACTION_MODE',mode:null});
+            setShowUnorderedList(false);
+          }}>{chain?'✓ ':''}{t('plan.chain')}</button>
+          <button aria-expanded={showUnorderedList} onClick={()=>setShowUnorderedList(!showUnorderedList)}>
+            {showUnorderedList?t('common.close'):t('plan.review')}
+          </button>
+        </div>}
+        {clock && showUnorderedList && !isInputDisabled && <div className="orderReview">
+          <div className="orderRoster">{myPieces.map(p=><button key={p.id} aria-pressed={state.orders.has(p.id)}
+            onClick={()=>handleSelectPiece(p.id)}>{state.orders.has(p.id)?'✓':'○'} {number(p.id)} {p.position}</button>)}</div>
+          {!!route.length && <p>{t('plan.warning')}</p>}
+          {reviewOrders.map((o,i)=><button className="orderLine" key={i} onClick={()=>{
+              dispatch({type:'REMOVE_ORDER',pieceId:o.pieceId,passIndex:i<route.length?i:-1});
+              setShowUnorderedList(false);setChain(false);
+            }}>
+            <span>{number(o.pieceId)}　{o.action && t(names[o.action])}
+            {o.targetPieceId?' → '+number(o.targetPieceId):o.targetHex?' → ('+o.targetHex.col+', '+o.targetHex.row+')':
+              o.benchPieceId?' → '+number(o.benchPieceId):''}</span>
+            <b>{t('plan.edit')}</b>
+          </button>)}
+        </div>}
+        {!clock && showUnorderedList && (
           <div style={{
             background: 'rgba(20, 20, 40, 0.98)',
             borderBottom: '1px solid rgba(255,255,255,0.1)',
@@ -2478,15 +2529,16 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
             maxHeight: '70%',
             overflowY: 'auto',
           }}>
-            {unorderedPieces.map((piece) => {
+            {shortcuts.map((piece) => {
               const isSelectedQuick = piece.id === state.selectedPieceId;
               return (
                 <button
                   key={piece.id}
-                  onClick={(e) => { e.stopPropagation(); handleSelectPiece(piece.id); }}
+                  aria-label={number(piece.id)+' '+piece.position}
+                  onClick={(e) => { e.stopPropagation(); if(choosingReceiver)handleHexClick(piece.coord);else handleSelectPiece(piece.id); }}
                   style={{
-                    width: isSelectedQuick ? 38 : 30,
-                    height: isSelectedQuick ? 38 : 30,
+                    width: choosingReceiver?44:isSelectedQuick ? 38 : 30,
+                    height: choosingReceiver?44:isSelectedQuick ? 38 : 30,
                     borderRadius: '50%',
                     border: isSelectedQuick
                       ? '2px solid #facc15'
@@ -2502,7 +2554,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
                     transition: 'width 0.12s ease-out, height 0.12s ease-out, background 0.12s',
                   }}
                 >
-                  {piece.position}
+                  {choosingReceiver?number(piece.id):piece.position}
                 </button>
               );
             })}

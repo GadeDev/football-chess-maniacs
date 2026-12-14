@@ -14,7 +14,7 @@ type GameAction =
   | { type: 'SELECT_PIECE'; pieceId: string | null }
   | { type: 'SET_ACTION_MODE'; mode: ActionMode }
   | { type: 'ADD_ORDER'; order: OrderData }
-  | { type: 'REMOVE_ORDER'; pieceId: string }
+  | { type: 'REMOVE_ORDER'; pieceId: string; passIndex?:number }
   | { type: 'UNDO_LAST_ORDER' }
   | { type: 'CLEAR_ORDERS' }
   | { type: 'SET_BOARD'; board: GameState['board']; turn: number; scoreHome: number; scoreAway: number }
@@ -116,7 +116,38 @@ function applyOrders(pieces: PieceData[], orders: Map<string, OrderData>): Piece
   return moved;
 }
 
-function gameReducer(state: GameState, action: GameAction): GameState {
+export function gameReducer(state: GameState, action: GameAction): GameState {
+  if(action.type==='REMOVE_ORDER' && state.orders.has(action.pieceId)){
+    const passes=state.passes??[];
+    const current=state.orders.get(action.pieceId)!;
+    const cut=action.passIndex ?? (current.action==='pass'?passes.findIndex(p=>p.pieceId===action.pieceId):-1);
+    let base=state;
+    const history:OrderData[]=[];
+    while(base.previousPlan){
+      const prior=base.previousPlan;
+      for(const [id,o] of base.orders)if(prior.orders.get(id)!==o)history.push(o);
+      base=prior;
+    }
+    let plan:GameState={...state,board:base.board,previousPlan:undefined,passes:undefined,
+      orders:new Map(),selectedPieceId:null,actionMode:null};
+    // Keep the original input order so undo after editing still follows the user's actions.
+    const retained=new Set(passes.slice(0,cut<0?passes.length:cut));
+    const sequence=[...base.orders.values(),...history.reverse()];
+    // Presets can insert several moves without recording an individual history step.
+    for(const order of state.orders.values())if(!sequence.includes(order))sequence.push(order);
+    for(const order of sequence){
+      if(order.action==='pass'){
+        if(retained.has(order))plan=gameReducer(plan,{type:'PASS_BALL',fromPieceId:order.pieceId,toPieceId:order.targetPieceId!});
+        continue;
+      }
+      if(state.orders.get(order.pieceId)!==order || (cut<0 && order.pieceId===action.pieceId))continue;
+      if(cut>=0 && ['throughPass','dribble','shoot'].includes(order.action??''))continue;
+      if(order.action==='throughPass' && order.targetHex)
+        plan=gameReducer(plan,{type:'THROUGH_PASS',fromPieceId:order.pieceId,targetHex:order.targetHex});
+      else plan=gameReducer(plan,{type:'ADD_ORDER',order});
+    }
+    return {...plan,selectedPieceId:action.pieceId};
+  }
   if(action.type==='UNDO_LAST_ORDER' && state.previousPlan)
     return {...state.previousPlan,selectedPieceId:null,actionMode:null};
   if(action.type==='CLEAR_ORDERS'){
