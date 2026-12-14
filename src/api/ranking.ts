@@ -25,6 +25,7 @@ export interface RankEntry {
   user_id: string;
   name: string;
   elo: number;
+  points: number;
   wins: number;
   draws: number;
   losses: number;
@@ -43,6 +44,7 @@ export function buildRankEntries(rows: RatingRow[], baseRank = 1): RankEntry[] {
     user_id: r.user_id,
     name: rankName(r),
     elo: r.rating,
+    points: r.wins * 10 - r.draws - 3 * r.losses,
     wins: r.wins,
     draws: r.draws,
     losses: r.losses,
@@ -59,14 +61,14 @@ ranking.get('/', async (c) => {
   const userId = c.get('userId');
   const db = c.env.DB;
 
-  // 上位ランキング（COM除外・対戦済みのみ・レート降順）
+  // 上位ランキング（COM除外・対戦済みのみ・勝点降順、同点はElo順）
   const topRes = await db
     .prepare(
       `SELECT r.user_id, r.rating, r.wins, r.losses, r.draws, d.display_name
        FROM user_ratings r
        LEFT JOIN user_display_name_cache d ON d.user_id = r.user_id
        WHERE r.user_id NOT LIKE 'com_%' AND r.games > 0
-       ORDER BY r.rating DESC, r.user_id ASC
+       ORDER BY (10*r.wins-r.draws-3*r.losses) DESC, r.rating DESC, r.user_id ASC
        LIMIT ?`,
     )
     .bind(TOP_LIMIT)
@@ -82,7 +84,7 @@ ranking.get('/', async (c) => {
         `SELECT r.user_id, r.rating, r.wins, r.losses, r.draws, d.display_name
          FROM user_ratings r
          LEFT JOIN user_display_name_cache d ON d.user_id = r.user_id
-         WHERE r.user_id = ?`,
+         WHERE r.user_id = ? AND r.games > 0 AND r.user_id NOT LIKE 'com_%'`,
       )
       .bind(userId)
       .first<RatingRow>();
@@ -91,9 +93,9 @@ ranking.get('/', async (c) => {
       const higher = await db
         .prepare(
           `SELECT COUNT(*) AS c FROM user_ratings
-           WHERE rating > ? AND user_id NOT LIKE 'com_%' AND games > 0`,
+           WHERE (10*wins-draws-3*losses, rating, user_id < ?) > (?, ?, 0) AND user_id NOT LIKE 'com_%' AND games > 0`,
         )
-        .bind(myRow.rating)
+        .bind(userId, buildRankEntries([myRow])[0].points, myRow.rating)
         .first<{ c: number }>();
       const myRank = (higher?.c ?? 0) + 1;
       me = buildRankEntries([myRow], myRank)[0];

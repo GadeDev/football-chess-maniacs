@@ -5,23 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FootballChessManiacS · 120</title>
 
-<link rel="stylesheet" href="/new/club-120.css?v=2"></head>
+<link rel="stylesheet" href="/new/club-120.css?v=3"></head>
 <body><section id="home"><a class="lobby" href="/">メインメニューへ</a><nav><button data-handler="0">対局を始める</button><button data-handler="1">布陣を組む</button><button data-handler="2">棋譜を見る</button></nav></section>
 <section id="editor" hidden><header><button data-handler="3">‹ 戻る</button>　布陣編集</header>
 <div id="intermission"><p id="halfLeft"></p><button id="keepHalf">変更せず後半へ</button> <button id="finishHalf" class="gold">布陣を確定して後半へ</button></div><main><svg id="field" viewBox="-3 340 389 338"></svg><aside>
 <select id="kick" aria-label="キックオフ"><option value="home">自分のキックオフ</option><option value="away">相手のキックオフ</option></select><h2 id="who"></h2><div id="ability" aria-live="polite"></div><p>この端末に保存します。選手を選び、移動先の空きHEXを選択してください。</p>
 <button id="undo">元に戻す</button> <button id="standard">標準配置</button>
 <hr><select id="choices" aria-label="保存した布陣"></select><input id="fname" maxlength="28" aria-label="布陣名" value="Formation 01">
-<button id="save">保存</button><p id="notice" role="status"></p><button class="gold" data-handler="4">対局相手を選ぶ ›</button>
+<button id="save">端末に保存</button>
+<div id="cloud" hidden><hr>会員布陣 <select id="slot" aria-label="会員保存枠"></select>
+<button id="upload">会員枠に保存</button> <button id="download">読み込む</button></div><p id="notice" role="status"></p><button class="gold" data-handler="4">対局相手を選ぶ ›</button>
 </aside></main></section>
 <section id="rivals" hidden><small>GrassrootsUniverse</small><h1>対局相手を選ぶ</h1><div id="cards"></div>
 <p>クラブ対局は練習用です。戦績はランキングに影響しません。肖像はイメージです。</p>
 <button data-handler="5">戻る</button> <button data-handler="6">布陣編集</button> <div class="rules"><label>白 <select id="side"><option value="">自分で指す</option></select></label> <label>黒 <select id="opponent"></select></label> <label><input id="timed" type="checkbox"> 持ち時間60分・1手90秒・秒読み30秒</label></div><button id="start" class="gold">対局へ ›</button></section>
-<section id="records" hidden><header><button data-handler="7">‹ 戻る</button>　直近の対局記録</header><div id="entries"></div></section>
+<section id="records" hidden><header><button data-handler="7">‹ 戻る</button>　直近の対局記録　｜　この端末</header><div id="entries"></div></section>
 
 <div id="app" hidden>
   <div class="brand"><button data-handler="8">‹ タイトル</button>　FootballChessManiacS</div>
-  <div id="matchMode"></div><button id="auto" hidden>自動再生</button><div id="scorebar">
+  <div id="review" hidden><button id="reviewBack">‹ 棋譜一覧</button> <button id="reviewPrev">前の手</button> <button id="reviewAgain">再生</button> <button id="reviewNext">次の手</button></div>
+<div id="matchMode"></div><button id="auto" hidden>自動再生</button><div id="scorebar">
     <span><span class="teamH">HOME</span> <span class="score" id="scoreText">0 - 0</span> <span class="teamA">AWAY</span></span>
     <span id="clockText">前半 Turn 1</span>
     <span id="ordersCount">指示 0/11</span>
@@ -43,7 +46,7 @@
     <button id="clearBtn">全取消</button>
     <button id="confirmBtn">指示確定</button>
   </div>
-  <details><summary>直前の手の経過　｜　金の点線＝狙い　実線＝結果</summary><p id="story"></p></details><div id="result"><div class="big" id="resultText"></div><div style="margin-top:8px"><button id="againBtn">もう一度 最初から</button></div></div>
+  <details><summary>直前の手の経過　｜　金の点線＝狙い　実線＝結果</summary><p id="story"></p></details><div id="result"><div class="big" id="resultText"></div><div style="margin-top:8px"><button id="inspect">棋譜を見る</button> <button id="againBtn">もう一度 最初から</button></div></div>
   <div id="ceremony"></div>
   <div id="matchbar">
     <span>試合の長さ 前半60／後半60</span>
@@ -91,4 +94,4 @@
 
 
 
-<script src="/new/club-120.js?v=2"></script></body></html>
+<script src="/new/club-120.js?v=3"></script></body></html>

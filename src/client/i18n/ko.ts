@@ -280,6 +280,8 @@ const ko: Dict = {
   'profile.match_history': '대전 기록',
 
   // ----- ランキング画面(ranking.*) -----
+  'ranking.points': '승점',
+  'ranking.scoring': '승 +10　무 −1　패 −3',
   'ranking.tab_overall': '종합',
   'ranking.tab_weekly': '이번 주',
   'ranking.tab_friends': '친구',

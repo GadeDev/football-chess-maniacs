@@ -280,6 +280,8 @@ const ja: Dict = {
   'profile.match_history': '対戦履歴',
 
   // ----- ランキング画面(ranking.*) -----
+  'ranking.points': '勝点',
+  'ranking.scoring': '勝ち +10　分け −1　負け −3',
   'ranking.tab_overall': '総合',
   'ranking.tab_weekly': '今週',
   'ranking.tab_friends': 'フレンド',

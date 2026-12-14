@@ -279,6 +279,8 @@ const pt: Dict = {
   'profile.match_history': 'Histórico de partidas',
 
   // ----- ranking (ranking.*) -----
+  'ranking.points': 'Pts',
+  'ranking.scoring': 'Vitória +10　Empate −1　Derrota −3',
   'ranking.tab_overall': 'Geral',
   'ranking.tab_weekly': 'Semanal',
   'ranking.tab_friends': 'Amigos',

@@ -22,6 +22,7 @@ interface RankEntry {
   user_id: string;
   name: string;
   elo: number;
+  points: number;
   wins: number;
   draws: number;
   losses: number;
@@ -84,7 +85,7 @@ export default function RankingScreen({ onNavigate }: RankingScreenProps) {
         ))}
       </div>
 
-      {/* テーブル */}
+      {showOverall && <small style={{color:'#d6bd85',paddingBottom:10}}>{t('ranking.points')}　{t('ranking.scoring')}</small>}
       <div style={{ flex: 1, overflowY: 'auto', width: '100%', maxWidth: 440, padding: '0 12px' }}>
         {!showOverall ? (
           <div style={{ textAlign: 'center', color: '#666', fontSize: 14, paddingTop: 60 }}>
@@ -102,7 +103,8 @@ export default function RankingScreen({ onNavigate }: RankingScreenProps) {
               <tr style={{ color: '#666', fontSize: 11 }}>
                 <th style={{ textAlign: 'left', padding: '6px 4px' }}>#</th>
                 <th style={{ textAlign: 'left', padding: '6px 4px' }}>{t('common.name')}</th>
-                <th style={{ textAlign: 'right', padding: '6px 4px' }}>{t('common.elo')}</th>
+                <th style={{ textAlign: 'right', padding: '6px 4px' }}>{t('ranking.points')}</th>
+                <th style={{textAlign:'right'}}>{t('common.elo')}</th>
                 <th style={{ textAlign: 'right', padding: '6px 4px' }}>{t('common.record_wdl')}</th>
               </tr>
             </thead>
@@ -118,7 +120,8 @@ export default function RankingScreen({ onNavigate }: RankingScreenProps) {
                   <td style={{ padding: '8px 4px', color: '#fff', fontWeight: entry.rank <= 3 ? 'bold' : 'normal' }}>
                     {entry.name}
                   </td>
-                  <td style={{ padding: '8px 4px', color: '#aaa', textAlign: 'right' }}>{entry.elo}</td>
+                  <td style={{ padding: '8px 4px', color: '#aaa', textAlign: 'right' }}><strong style={{color:'#d6bd85'}}>{entry.points}</strong></td>
+                  <td style={{textAlign:'right'}}>{entry.elo}</td>
                   <td style={{ padding: '8px 4px', color: '#888', textAlign: 'right', fontSize: 11 }}>
                     {entry.wins}-{entry.draws}-{entry.losses}
                   </td>
@@ -137,7 +140,7 @@ export default function RankingScreen({ onNavigate }: RankingScreenProps) {
           display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13,
         }}>
           <span style={{ color: '#4488cc', fontWeight: 'bold' }}>#{me.rank} {me.name}</span>
-          <span style={{ color: '#aaa' }}>{t('common.elo')} {me.elo}</span>
+          <span style={{ color: '#aaa' }}>{me.points} {t('ranking.points')} · {t('common.elo')} {me.elo}</span>
           <span style={{ color: '#888', fontSize: 11 }}>{me.wins}-{me.draws}-{me.losses}</span>
         </div>
       )}
