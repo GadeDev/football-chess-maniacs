@@ -1,0 +1,15 @@
+.fc-interval{position:fixed;inset:0;z-index:99999;overflow:auto;background:#071411fa;color:#f2ebdb;text-align:center;font:14px/1.45 system-ui,sans-serif;padding: max(10px,env(safe-area-inset-top)) 10px max(16px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+.fc-interval section{margin:auto;max-width:660px}
+.fc-interval header,.fc-interval nav,.fc-interval footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fc-interval header{color:#e6cc8a;font:18px Georgia,serif;letter-spacing:1px;border-bottom:1px solid #806f4a;padding:8px 0}
+.fc-interval time{font:22px monospace}
+.fc-interval p{margin:9px 0;font-size:13px}
+.fc-interval button{flex:1;background:#162a25;color:inherit;border:1px solid #476158;border-radius:5px;min-height:44px;cursor:pointer;padding:2px;font:inherit;touch-action:manipulation}
+.fc-interval nav button[aria-pressed=true],.fc-interval footer button:last-child{background:#e8ce91;color:#16261f;font-weight:bold}
+.fc-interval footer button:disabled{opacity:.5}
+.fc-scroll{overflow:auto;max-height:52dvh;overscroll-behavior:contain}
+.fc-half{display:grid;grid-template-columns:repeat(22,1fr);width:100%;aspect-ratio:22/17;background:repeating-linear-gradient(0deg,#19463a 0 11.765%,#164135 11.765% 23.53%);box-shadow:inset 0 0 0 1px #ddd6b5}
+.fc-half.zoom{width:968px}
+.fc-half button{display:grid;place-items:center;background:none;border:0;border-radius:0;box-shadow:inset 0 0 0 .5px #ffffff23;padding:0;min-width:0;min-height:0;font:bold clamp(10px,2.6vw,14px)/1 system-ui}
+.fc-half span{display:grid;place-items:center;background:#fff6df;color:#143228;width:98%;aspect-ratio:1;border-radius:50%}
+.fc-half button[aria-pressed=true] span{background:#f8c252;outline:2px solid white}

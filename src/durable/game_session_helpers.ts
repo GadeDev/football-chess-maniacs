@@ -28,6 +28,7 @@ import type {ClubShape} from '../club_shape';
 type Shapes = Partial<Record<Team,ClubShape>>;
 export interface GameState {
   shapes?: Shapes;
+  interval?: {until:number; ready:Partial<Record<Team,ClubShape | null>>};
   matchId: string;
   homeUserId: string;
   awayUserId: string;

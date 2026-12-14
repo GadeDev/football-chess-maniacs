@@ -5,6 +5,7 @@
 // ============================================================
 
 import React, { useCallback, useState, useEffect, useRef, useMemo } from 'react';
+import {IntervalEditor, type IntervalData} from './IntervalEditor';
 import type { Page, GameEvent, HexCoord, ActionMode, PieceData, GameMode, Team, WsMessage, FormationData, MatchEndData, TurnPhase, TurnSnapshot, OrderData } from '../types';
 import CenterOverlay, { type OverlayItem } from '../components/CenterOverlay';
 import { soundManager } from '../audio/SoundManager';
@@ -180,6 +181,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
   const showOverlayRef = useRef<((text: string, opts?: { subText?: string; duration?: number; color?: string; fontSize?: number; glow?: boolean }) => void) | null>(null);
   const [clock,setClock]=useState<{turn:number;start:number;duration:number;bank:number;locked:boolean}>();
   const [outcome,setOutcome]=useState<{reason:'timeout'|'disconnect';forfeit:Team}>();
+  const [intervalData,setIntervalData]=useState<IntervalData>();
   const replayGeneration = useRef(0);
   const draftKey = matchId && !isCom && !isServerCom
     ? 'fcms:orders:'+matchId+':'+(propMyTeam ?? 'home') : '';
@@ -197,6 +199,12 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
   const handleOnlineMessage = useCallback((msg: unknown) => {
     const data = msg as WsMessage;
     switch (data.type) {
+      case 'HALF_INVALID':
+        setIntervalData(prev=>prev && {...prev,invalid:true});
+        break;
+      case 'HALF_EDIT':
+        setIntervalData({...data,until:Date.now()+data.left});
+        break;
       case 'CLUB_CLOCK':
         setClock({turn:data.turn,start:Date.now()+data.delay,duration:data.left-data.delay,bank:data.bank,locked:data.locked});
         if(data.locked) dispatch({type:'SET_STATUS',status:'waiting_opponent'});
@@ -272,6 +280,15 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
         break;
 
       case 'HALFTIME': {
+        if(data.resume){
+          replayGeneration.current++;
+          setIntervalData(undefined);
+          setDisconnectBanner(null);
+          dispatch({...data,type:'SET_BOARD'});
+          dispatch({type:'SET_STATUS',status:'playing'});
+          dispatch({type:'SET_TURN_PHASE',phase:'TURN_START'});
+          break;
+        }
         const generation=replayGeneration.current;
         // サーバー権威のハーフタイム通知（後半キックオフの盤面リセットを同梱）。
         // TURN_RESULTの反映（REPLAY_DURATION遅延）の後に適用されるよう同じ遅延+マージンで処理。
@@ -298,12 +315,14 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
       }
 
       case 'MATCH_END':
+        setIntervalData(undefined);
         if(data.disconnectLoser)setOutcome({reason:data.reason==='timeout'?'timeout':'disconnect',forfeit:data.disconnectLoser});
         dispatch({ type: 'SET_STATUS', status: 'finished' });
         setDisconnectBanner(null);
         break;
 
       case 'RECONNECT':
+        setIntervalData(undefined);
         replayGeneration.current++;
         if(data.nextSequence!==undefined) sequenceRef.current=data.nextSequence;
         seqRetryRef.current=false;
@@ -555,7 +574,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
   // リプレイ中 or 相手待ちフラグ（操作不可）
   const isResolving = state.status === 'resolving';
   const isWaiting = state.status === 'waiting_opponent';
-  const isInputDisabled = isResolving || isWaiting || state.turnPhase !== 'INPUT';
+  const isInputDisabled = !!intervalData || isResolving || isWaiting || state.turnPhase !== 'INPUT';
 
   // ── CenterOverlay キュー管理 ──
   const [overlayQueue, setOverlayQueue] = useState<OverlayItem[]>([]);
@@ -1108,7 +1127,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
   }, [dispatch, isComVsCom, clearReplayTimers, formationData, opponent]);
 
   const handleConfirm = useCallback(async () => {
-    if (state.status !== 'playing' || state.turnPhase !== 'INPUT') return;
+    if (intervalData || state.status !== 'playing' || state.turnPhase !== 'INPUT') return;
 
     // フェーズをWAITINGに移行
     dispatch({ type: 'SET_TURN_PHASE', phase: 'WAITING' });
@@ -1798,7 +1817,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
     if (isMobile && navigator.vibrate) {
       navigator.vibrate([50, 30, 50]);
     }
-  }, [clock,isCom, isComVsCom, matchId, state, dispatch, isMobile, wsSend, boardContext, formationData, clearReplayTimers, comDifficulty, performGoalKickRestart, platformUserId]);
+  }, [intervalData,clock,isCom, isComVsCom, matchId, state, dispatch, isMobile, wsSend, boardContext, formationData, clearReplayTimers, comDifficulty, performGoalKickRestart, platformUserId]);
 
   // COM観戦用: handleConfirmの最新参照を保持
   handleConfirmRef.current = handleConfirm;
@@ -2153,6 +2172,8 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
   // ================================================================
   // 切断バナー（§4-4）
   // ================================================================
+  const editor=intervalData && <IntervalEditor data={intervalData} connected={wsStatus==='connected'}
+    storageKey={draftKey+':interval'} send={wsSend}/>;
   const disconnectBannerEl = disconnectBanner && (
     <div style={{
       padding: '6px 16px',
@@ -2295,7 +2316,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
         {ceremonyEl}
         {resolvingBannerEl}
-        {disconnectBannerEl}
+        {editor}{disconnectBannerEl}
         {miniGameEl}
         {/* ヘッダー（44px）: スコア | 試合時間 | 残り時間 | 指示カウント */}
         <div style={{
@@ -2611,7 +2632,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
     >
       {ceremonyEl}
       {resolvingBannerEl}
-      {disconnectBannerEl}
+      {editor}{disconnectBannerEl}
       {miniGameEl}
 
       {/* メインエリア: 左パネル + ボード + 右パネル */}
