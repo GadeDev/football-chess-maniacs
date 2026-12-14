@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FootballChessManiacS · 120</title>
 
-<link rel="stylesheet" href="/new/club-120.css?v=4"></head>
-<body><section id="home"><a class="lobby" href="/">メインメニューへ</a><nav><button data-handler="0">対局を始める</button><button data-handler="1">布陣を組む</button><button data-handler="2">棋譜を見る</button></nav></section>
+<link rel="stylesheet" href="/new/club-120.css?v=5"></head>
+<body><section id="home"><a class="lobby" href="/">メインメニューへ</a><div class="pocketTitle"><small>CLUB MATCH</small><h1>FootballChessManiacS</h1></div><nav><button data-handler="0">対局を始める</button><button data-handler="1">布陣を組む</button><button data-handler="2">棋譜を見る</button></nav></section>
 <section id="editor" hidden><header><button data-handler="3">‹ 戻る</button>　布陣編集</header>
 <div id="intermission"><p id="halfLeft"></p><button id="keepHalf">変更せず後半へ</button> <button id="finishHalf" class="gold">布陣を確定して後半へ</button></div><main><svg id="field" viewBox="-3 340 389 338"></svg><aside>
-<select id="kick" aria-label="キックオフ"><option value="home">自分のキックオフ</option><option value="away">相手のキックオフ</option></select><h2 id="who"></h2><div id="ability" aria-live="polite"></div><p>この端末に保存します。選手を選び、移動先の空きHEXを選択してください。</p>
+<select id="kick" aria-label="キックオフ"><option value="home">自分のキックオフ</option><option value="away">相手のキックオフ</option></select><h2 id="who"></h2><div id="ability" aria-live="polite"></div><p>選手を選び、移動先の空きマスをタップ。</p>
 <button id="undo">元に戻す</button> <button id="standard">標準配置</button>
 <hr><select id="choices" aria-label="保存した布陣"></select><input id="fname" maxlength="28" aria-label="布陣名" value="Formation 01">
 <button id="save">端末に保存</button>
@@ -22,6 +22,8 @@
 <section id="records" hidden><header><button data-handler="7">‹ 戻る</button>　直近の対局記録　｜　この端末</header><div id="entries"></div></section>
 
 <div id="app" hidden>
+  <div id="phoneBar"><button id="more" aria-label="対局メニュー">☰</button><button id="players">選手</button><button id="last">経過</button></div>
+  <dialog id="sheet"><form method="dialog"><button>閉じる ×</button></form><div id="sheetBody"></div></dialog>
   <div class="brand"><button data-handler="8">‹ タイトル</button>　FootballChessManiacS</div>
   <div id="review" hidden><button id="reviewBack">‹ 棋譜一覧</button> <button id="reviewPrev">前の手</button> <button id="reviewAgain">再生</button> <button id="reviewNext">次の手</button></div>
 <div id="duel"></div><div id="matchMode"></div><button id="auto" hidden>自動再生</button><div id="scorebar">
@@ -77,7 +79,7 @@
     <div class="body">
       あなたは白（HOME）、相手（黒・AWAY）はCOMです。両チームが全11人へ同時に指示を出し、確定すると一斉に動きます。<br>
       ① 自分のコマをタップすると、<b>行ける範囲が黄色く光ります</b>。光っているマスをタップすると移動の指示になります。敵の陣地（ZOC）に入ると止まるマスはオレンジの枠で出ます。<br>
-      ② ボールを持っているコマは、下のボタンで「⚽パス」「🏃ドリブル」を選びます。パスでは、青い輪の味方＝パス、シアンのマス＝スルーパス、ゴールの赤いマス＝シュートです。パスが通れば、受けた人から続けてパスを出せます。<br>
+      ② ボールを持っているコマは、操作ボタンで「⚽パス」「🏃ドリブル」を選びます。パスでは、青い輪の味方＝パス、シアンのマス＝スルーパス、ゴールの赤いマス＝シュートです。パスが通れば、受けた人から続けてパスを出せます。<br>
       ③ シュートできる位置では「🥅シュート」にゴール確率（%）が出ます。<br>
       ④ 全員に指示しなくても「指示確定」は押せます。指示のない選手はその場に残ります。<br>
       判定はすべて確率です。有利な形を作ると成功率が上がります。ターンのあと、下の「判定ログ」で各判定の確率と内訳が見られます。<br>
@@ -94,4 +96,4 @@
 
 
 
-<script src="/new/club-120.js?v=4"></script></body></html>
+<script src="/new/club-120.js?v=5"></script></body></html>
