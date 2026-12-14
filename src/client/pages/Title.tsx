@@ -222,6 +222,10 @@ export default function Title({ onNavigate, lastSetup, onQuickMatch, onQuickOnli
               「対戦へ」は設定を変えたい人向けの控えめなリンクとして残す。T9a: エンブレム/チーム名を主役として中央配置 */}
           <TeamCard lastSetup={lastSetup} onNavigate={onNavigate} onQuickMatch={onQuickMatch} onQuickOnlineMatch={onQuickOnlineMatch} />
 
+          <a href="/new/" lang="ja" style={{ display: 'block', textAlign: 'center', padding: '12px 8px', margin: '10px 0', border: '1px solid #b89b5e', borderRadius: 6, color: '#f2ebdd', background: '#103d32', textDecoration: 'none', fontFamily: 'serif' }}>
+            クラブ対局　｜　120ターン・布陣編集・NPC戦
+          </a>
+
           {/* 補助機能（試合フローとは別軸）— T9c: 3列×2行の均等グリッド */}
           <div className="fcms-title-grid fcms-fade-up fcms-delay-2">
             <SubButton label={t('title.shop')} onClick={() => onNavigate('shop')} />
