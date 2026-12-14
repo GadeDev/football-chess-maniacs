@@ -178,9 +178,15 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
   // ── オンライン対戦: WS メッセージ処理 ──
   // showOverlay はこの下で宣言されるため ref 経由で参照（handleConfirmRef と同じパターン）
   const showOverlayRef = useRef<((text: string, opts?: { subText?: string; duration?: number; color?: string; fontSize?: number; glow?: boolean }) => void) | null>(null);
+  const [clock,setClock]=useState<{turn:number;start:number;duration:number;bank:number;locked:boolean}>();
+  const [outcome,setOutcome]=useState<{reason:'timeout'|'disconnect';forfeit:Team}>();
   const handleOnlineMessage = useCallback((msg: unknown) => {
     const data = msg as WsMessage;
     switch (data.type) {
+      case 'CLUB_CLOCK':
+        setClock({turn:data.turn,start:Date.now()+data.delay,duration:data.left-data.delay,bank:data.bank,locked:data.locked});
+        if(data.locked) dispatch({type:'SET_STATUS',status:'waiting_opponent'});
+        break;
       case 'TURN_RESULT': {
         seqRetryRef.current = false; // ターンが進んだらsequence再送ガードをリセット
         // リプレイ録画: サーバーのturnは次ターンに進んだ値なので、解決済みターン = turn - 1。
@@ -273,6 +279,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
       }
 
       case 'MATCH_END':
+        if(data.disconnectLoser)setOutcome({reason:data.reason==='timeout'?'timeout':'disconnect',forfeit:data.disconnectLoser});
         dispatch({ type: 'SET_STATUS', status: 'finished' });
         setDisconnectBanner(null);
         break;
@@ -286,6 +293,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
           scoreAway: data.state.scoreAway,
         });
         dispatch({ type: 'SET_STATUS', status: 'playing' });
+        dispatch({ type: 'SET_TURN_PHASE', phase:'TURN_START' });
         setDisconnectBanner(null);
         break;
 
@@ -749,8 +757,8 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
 
   // ── 試合時間ラベル ──
   const turnInfo = useMemo(
-    () => getMatchTimeLabel(state.turn, state.additionalTime1, state.additionalTime2),
-    [state.turn, state.additionalTime1, state.additionalTime2],
+    () => clock ? {label:Math.floor((state.turn-1)*.75)+':'+String(((state.turn-1)*45)%60).padStart(2,'0'),isAT:false} : getMatchTimeLabel(state.turn, state.additionalTime1, state.additionalTime2),
+    [clock,state.turn, state.additionalTime1, state.additionalTime2],
   );
 
   // スマホ: 未指示コマ一覧展開（§2-2 指示カウントタップ）
@@ -1715,7 +1723,10 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
       // ── オンライン対戦: TURN_INPUT をWebSocket送信 ──
       const currentSeq = sequenceRef.current;
 
-      const rawOrders = [...state.orders.values()].map(order => ({
+      const planned=[...state.orders.values()];
+      const route=clock && state.passes?.length
+        ? [...state.passes,...planned.filter(o=>o.action!=='pass')] : planned;
+      const rawOrders = route.map(order => ({
         piece_id: order.pieceId,
         action: order.action ?? 'move',
         target_hex: order.targetHex ? [order.targetHex.col, order.targetHex.row] as [number, number] : undefined,
@@ -1750,7 +1761,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
     if (isMobile && navigator.vibrate) {
       navigator.vibrate([50, 30, 50]);
     }
-  }, [isCom, isComVsCom, matchId, state, dispatch, isMobile, wsSend, boardContext, formationData, clearReplayTimers, comDifficulty, performGoalKickRestart, platformUserId]);
+  }, [clock,isCom, isComVsCom, matchId, state, dispatch, isMobile, wsSend, boardContext, formationData, clearReplayTimers, comDifficulty, performGoalKickRestart, platformUserId]);
 
   // COM観戦用: handleConfirmの最新参照を保持
   handleConfirmRef.current = handleConfirm;
@@ -2138,7 +2149,7 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
       halftimeCountdown={halftimeCountdown}
       cumulativeEvents={cumulativeEventsRef.current}
       boardPieces={state.board.pieces}
-      onMatchEnd={(data) => onMatchEnd?.({ ...data, replayTurns: replayTurnsRef.current })}
+      onMatchEnd={(data) => onMatchEnd?.({ ...data,...outcome, replayTurns: replayTurnsRef.current })}
       onNavigate={onNavigate}
     />
   );
@@ -2277,7 +2288,8 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
             </span>
             <TurnIndicator turn={state.turn} />
             <Timer
-              turnStartedAt={state.turnStartedAt}
+              turnStartedAt={clock ? (clock.turn===state.turn && !clock.locked && state.status==='playing' ? clock.start : null) : state.turnStartedAt}
+              durationMs={clock?.duration} bankMs={clock?.bank} autoSubmit={!!clock && clock.bank>0}
               onTimeout={handleTimeout}
               isMobile={true}
               isAdditionalTime={turnInfo.isAT}
@@ -2750,7 +2762,8 @@ export default function Battle({ onNavigate, matchId, gameMode, authToken, myTea
 
         {/* 残り持ち時間 */}
         <Timer
-          turnStartedAt={state.turnStartedAt}
+          turnStartedAt={clock ? (clock.turn===state.turn && !clock.locked && state.status==='playing' ? clock.start : null) : state.turnStartedAt}
+              durationMs={clock?.duration} bankMs={clock?.bank} autoSubmit={!!clock && clock.bank>0}
           onTimeout={handleTimeout}
           isMobile={false}
           isAdditionalTime={turnInfo.isAT}

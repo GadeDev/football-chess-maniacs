@@ -3,6 +3,7 @@
 // 1試合 = 1DO。WebSocket Hibernation API対応。
 // ============================================================
 
+import { INITIAL_BANK, deadline, charge, nextAlarm } from './club_clock';
 import { MATCH_LINEUP_PREFIX, readMatchLineup } from '../lib/matchLineup';
 import { DurableObject } from 'cloudflare:workers';
 import type { Env } from '../worker';
@@ -149,10 +150,12 @@ export class GameSession extends DurableObject<Env['Bindings']> {
     server.serializeAttachment({ userId, team } satisfies WsAttachment);
 
     // 切断復帰処理
-    if (state?.disconnectedPlayers[userId]) {
+    const reconnecting=!!state?.disconnectedPlayers[userId];
+    if (state && reconnecting) {
       delete state.disconnectedPlayers[userId];
       await this.ctx.storage.put('gameState', state);
-
+    }
+    if (state && (reconnecting || state.banks) && state.status === 'playing') {
       server.send(JSON.stringify({
         type: 'RECONNECT',
         state: {
@@ -164,6 +167,7 @@ export class GameSession extends DurableObject<Env['Bindings']> {
       }));
     }
 
+    if (state?.banks && state.status==='playing') this.sendClock(server,state,userId);
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -195,10 +199,10 @@ export class GameSession extends DurableObject<Env['Bindings']> {
     const awayBench = awayTeam.bench;
 
     const kickoffTeam: Team = Math.random() < 0.5 ? 'home' : 'away';
-    const firstHalfAT = Math.floor(Math.random() * MAX_AT) + 1;
-    const secondHalfAT = Math.floor(Math.random() * MAX_AT) + 1;
-    const halfTimeTurn = TURNS_PER_HALF + firstHalfAT;
-    const totalTurns = halfTimeTurn + TURNS_PER_HALF + secondHalfAT;
+    const firstHalfAT = !body.isComMatch ? 0 : Math.floor(Math.random() * MAX_AT) + 1;
+    const secondHalfAT = !body.isComMatch ? 0 : Math.floor(Math.random() * MAX_AT) + 1;
+    const halfTimeTurn = body.isComMatch ? TURNS_PER_HALF + firstHalfAT : 60;
+    const totalTurns = body.isComMatch ? halfTimeTurn + TURNS_PER_HALF + secondHalfAT : 120;
 
     const state: GameState = {
       matchId: body.matchId,
@@ -213,7 +217,8 @@ export class GameSession extends DurableObject<Env['Bindings']> {
       scoreHome: 0,
       scoreAway: 0,
       status: 'playing',
-      turnStartedAt: Date.now(),
+      banks: body.isComMatch ? undefined : { [body.homeUserId]: INITIAL_BANK, [body.awayUserId]: INITIAL_BANK },
+      turnStartedAt: Date.now() + (body.isComMatch ? 0 : 5000),
       lastSequences: {},
       usedNonces: [],
       turnInputs: {},
@@ -233,7 +238,7 @@ export class GameSession extends DurableObject<Env['Bindings']> {
     };
 
     await this.ctx.storage.put('gameState', state);
-    await this.ctx.storage.setAlarm(Date.now() + TURN_TIMEOUT_MS);
+    await this.ctx.storage.setAlarm(state.banks ? nextAlarm(state) : Date.now() + TURN_TIMEOUT_MS);
 
     return new Response(JSON.stringify({ ok: true, matchId: body.matchId }), { status: 200 });
   }
@@ -286,6 +291,10 @@ export class GameSession extends DurableObject<Env['Bindings']> {
     }
 
     if (typeof message !== 'string') return;
+    if (message.length>48000) {
+      ws.send(JSON.stringify({type:'INPUT_REJECTED',violations:[]}));
+      return;
+    }
 
     let parsed: unknown;
     try {
@@ -308,7 +317,8 @@ export class GameSession extends DurableObject<Env['Bindings']> {
           typeof turnMsg.nonce !== 'string' ||
           typeof turnMsg.timestamp !== 'number' ||
           typeof turnMsg.client_hash !== 'string' ||
-          !Array.isArray(turnMsg.orders)
+          !Array.isArray(turnMsg.orders) || turnMsg.orders.some(o=>!o || typeof o.piece_id!=='string' ||
+            (o.target_hex!==undefined && (!Array.isArray(o.target_hex) || o.target_hex.length!==2 || !o.target_hex.every(Number.isInteger))))
         ) {
           ws.send(JSON.stringify({ type: 'ERROR', message: 'Invalid TURN_INPUT format' }));
           return;
@@ -348,13 +358,18 @@ export class GameSession extends DurableObject<Env['Bindings']> {
     let shouldResolve = false;
     let stateForResolve: GameState | null = null;
 
-    await this.ctx.storage.transaction(async () => {
-      const state = await this.getGameState();
+    await this.ctx.storage.transaction(async txn => {
+      const state = await txn.get<GameState>('gameState');
       if (!state || state.status !== 'playing') {
         ws.send(JSON.stringify({ type: 'ERROR', message: 'Game not in progress' }));
         return;
       }
 
+      if (input.match_id !== state.matchId || input.turn !== state.turn || state.turnInputs[attachment.userId] ||
+          (state.banks && Date.now() >= deadline(state,attachment.userId))) {
+        ws.send(JSON.stringify({type:'INPUT_REJECTED',violations:[],expectedSequence:(state.lastSequences[attachment.userId] ?? -1)+1}));
+        return;
+      }
       const pieces: PieceInfo[] = state.board ? boardToPieceInfos(state.board) : [];
       const lastSeqMap = new Map(Object.entries(state.lastSequences).map(([k, v]) => [k, v]));
       const usedNonces = new Set(state.usedNonces);
@@ -368,6 +383,7 @@ export class GameSession extends DurableObject<Env['Bindings']> {
         pieces,
         attachment.team,
         state.remainingSubs[attachment.userId] ?? 3,
+        !!state.banks,
       );
 
       if (validation.rejected) {
@@ -388,7 +404,8 @@ export class GameSession extends DurableObject<Env['Bindings']> {
         state.usedNonces = state.usedNonces.slice(-MAX_NONCE_HISTORY);
       }
 
-      state.turnInputs[attachment.userId] = input;
+      if(state.banks) charge(state,attachment.userId,Date.now());
+      state.turnInputs[attachment.userId] = {...input,orders:validation.validOrders};
       ws.send(JSON.stringify({ type: 'INPUT_ACCEPTED', turn: state.turn }));
 
       const requiredInputs = state.isComMatch ? 1 : 2;
@@ -398,8 +415,9 @@ export class GameSession extends DurableObject<Env['Bindings']> {
         stateForResolve = state;
         // stateはresolveTurn内でputされるので、ここではputしない
       } else {
+        if(state.banks) await txn.setAlarm(nextAlarm(state));
         // 相手待ち: ここで永続化することで Hibernation しても入力が残る
-        await this.ctx.storage.put('gameState', state);
+        await txn.put('gameState', state);
       }
     });
 
@@ -430,7 +448,7 @@ export class GameSession extends DurableObject<Env['Bindings']> {
       await this.ctx.storage.put('gameState', state);
       return;
     }
-    const turnResult = processTurn(state.board, homeOrders, awayOrders, boardContext);
+    const turnResult = processTurn(state.board, homeOrders, awayOrders, boardContext, !!state.banks);
 
     // ── ゴール判定 + スコア更新 ──
     const events = turnResult.events;
@@ -450,7 +468,7 @@ export class GameSession extends DurableObject<Env['Bindings']> {
 
     state.board = turnResult.board;
     state.turn++;
-    state.turnStartedAt = Date.now();
+    state.turnStartedAt = Date.now() + (state.banks ? (currentTurn===60 ? 5000 : 3500) : 0);
 
     // 交代成立分だけ remainingSubs を減算（チーム→userId）
     for (const ev of events) {
@@ -467,13 +485,16 @@ export class GameSession extends DurableObject<Env['Bindings']> {
       state.board = createBoardFromFormation(state.homeField, state.awayField, kickoffTeam, state.homeBench, state.awayBench);
     }
 
-    state.turnLog.push({
+    const logEntry = {
       turn: currentTurn,
       inputs: { ...state.turnInputs },
       events: events,
       goalScoredBy,
       timestamp: Date.now(),
-    });
+    };
+    // Keep the state value small even for matches with 120 full sets of orders.
+    if(state.banks) await this.ctx.storage.put('turn:'+String(currentTurn).padStart(3,'0'),logEntry);
+    else state.turnLog.push(logEntry);
 
     state.turnInputs = {};
 
@@ -486,7 +507,7 @@ export class GameSession extends DurableObject<Env['Bindings']> {
       events: events,
       goalScoredBy,
       half: state.half,
-      isAdditionalTime: state.half === 1
+      isAdditionalTime: state.banks ? false : state.half === 1
         ? currentTurn > TURNS_PER_HALF
         : currentTurn > state.halfTimeTurn + TURNS_PER_HALF,
     };
@@ -527,24 +548,53 @@ export class GameSession extends DurableObject<Env['Bindings']> {
       await this.endMatch(state, 'completed');
     } else {
       await this.ctx.storage.put('gameState', state);
-      await this.ctx.storage.setAlarm(Date.now() + TURN_TIMEOUT_MS);
+      if(state.banks) for(const ws of this.ctx.getWebSockets()){
+        const seat=ws.deserializeAttachment() as WsAttachment | null;
+        if(seat)this.sendClock(ws,state,seat.userId);
+      }
+      await this.ctx.storage.setAlarm(state.banks ? nextAlarm(state) : Date.now() + TURN_TIMEOUT_MS);
     }
   }
 
   // ── ターンタイマー（alarm） ──
+
+  private sendClock(ws:WebSocket,s:GameState,uid:string) {
+    const now=Date.now();
+    ws.send(JSON.stringify({type:'CLUB_CLOCK',turn:s.turn,bank:s.banks![uid],
+      delay:(s.turnStartedAt ?? now)-now, left:deadline(s,uid)-now, locked:!!s.turnInputs[uid]}));
+  }
 
   async alarm(): Promise<void> {
     const state = await this.getGameState();
     if (!state || state.status !== 'playing') return;
 
     for (const [userId, disconnectedAt] of Object.entries(state.disconnectedPlayers)) {
-      if (Date.now() - disconnectedAt > DISCONNECT_GRACE_MS) {
+      if (Date.now() - disconnectedAt >= DISCONNECT_GRACE_MS) {
         const loser = userId === state.homeUserId ? 'home' : 'away';
         await this.endMatch(state, 'disconnect', loser);
         return;
       }
     }
 
+    if(state.banks){
+      const now=Date.now();
+      const due=[state.homeUserId,state.awayUserId].filter(uid=>!state.turnInputs[uid] && now>=deadline(state,uid))
+        .sort((a,b)=>deadline(state,a)-deadline(state,b));
+      for(const uid of due){
+        if(state.banks[uid]===0){
+          await this.endMatch(state,'timeout',uid===state.homeUserId?'home':'away');
+          return;
+        }
+        charge(state,uid,now);
+        state.turnInputs[uid]=createEmptyTurnInput(state.matchId,state.turn,uid);
+      }
+      if(Object.keys(state.turnInputs).length===2) await this.resolveTurn(state);
+      else {
+        await this.ctx.storage.put('gameState',state);
+        await this.ctx.storage.setAlarm(nextAlarm(state));
+      }
+      return;
+    }
     const requiredInputs = state.isComMatch ? 1 : 2;
     if (Object.keys(state.turnInputs).length < requiredInputs) {
       if (!state.turnInputs[state.homeUserId]) {
@@ -562,6 +612,7 @@ export class GameSession extends DurableObject<Env['Bindings']> {
   private async handleDisconnect(userId: string): Promise<void> {
     const state = await this.getGameState();
     if (!state || state.status !== 'playing') return;
+    if(this.ctx.getWebSockets(userId).some(socket=>socket.readyState===1))return;
 
     state.disconnectedPlayers[userId] = Date.now();
     await this.ctx.storage.put('gameState', state);
@@ -582,7 +633,7 @@ export class GameSession extends DurableObject<Env['Bindings']> {
 
   private async endMatch(
     state: GameState,
-    reason: 'completed' | 'disconnect',
+    reason: 'completed' | 'disconnect' | 'timeout',
     disconnectLoser?: 'home' | 'away',
   ): Promise<void> {
     state.status = 'finished';
@@ -597,7 +648,12 @@ export class GameSession extends DurableObject<Env['Bindings']> {
     };
     this.broadcast(JSON.stringify(result));
 
+    if(state.banks){
+      const turns=await this.ctx.storage.list({prefix:'turn:'});
+      await this.env.R2.put('pending/'+state.matchId+'.json',JSON.stringify([...turns.values()]));
+    }
     await this.env.MATCH_RESULT_QUEUE.send({
+      externalLog: !!state.banks,
       matchId: state.matchId,
       homeUserId: state.homeUserId,
       awayUserId: state.awayUserId,

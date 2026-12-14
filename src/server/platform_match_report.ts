@@ -70,7 +70,7 @@ export function resolveWinnerSide(
   reason: string,
   disconnectLoser: 'home' | 'away' | undefined,
 ): 'home' | 'away' | null {
-  if (reason === 'disconnect' && disconnectLoser) {
+  if ((reason === 'disconnect' || reason === 'timeout') && disconnectLoser) {
     return disconnectLoser === 'home' ? 'away' : 'home';
   }
   if (scoreHome > scoreAway) return 'home';
@@ -131,7 +131,7 @@ export function buildMatchFinishPayload(data: MatchFinishSourceData): MatchFinis
     const team = side;
     const counts = computeMatchCounts(data.turnLog, team, userId, matchStartedAtMs, durationSec);
     const won = winnerSide === side;
-    return buildParticipant(userId, side, opponentType, counts, won, data.disconnectLoser);
+    return buildParticipant(userId, side, opponentType, counts, won, data.reason==='timeout'?undefined:data.disconnectLoser);
   });
 
   return {

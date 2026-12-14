@@ -33,6 +33,7 @@ export interface GameState {
   scoreHome: number;
   scoreAway: number;
   status: 'waiting' | 'playing' | 'halftime' | 'finished';
+  banks?: Record<string, number>;
   turnStartedAt: number | null;
   lastSequences: Record<string, number>;
   usedNonces: string[];

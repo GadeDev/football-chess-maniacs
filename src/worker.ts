@@ -268,11 +268,17 @@ export default {
         scoreAway: number;
         reason: string;
         disconnectLoser?: string;
+        externalLog?: boolean;
         turnLog: unknown[];
         finishedAt: string;
       };
 
       try {
+        if(data.externalLog){
+          const log=await env.R2.get('pending/'+data.matchId+'.json');
+          if(!log)throw Error('Missing match log');
+          data.turnLog=await log.json<unknown[]>();
+        }
         // D1: 試合サマリ更新（disconnectは status を分けて記録）
         const matchStatus = data.reason === 'disconnect' ? 'disconnect' : 'completed';
         await env.DB.prepare(
@@ -284,7 +290,7 @@ export default {
         // D1: レーティング更新（COM/フレンド戦は対象外）
         if (isRatedMatch(data.matchId, data.homeUserId, data.awayUserId)) {
           let scoreHome: 0 | 0.5 | 1;
-          if (data.reason === 'disconnect' && data.disconnectLoser) {
+          if (data.disconnectLoser) {
             scoreHome = data.disconnectLoser === 'home' ? 0 : 1;
           } else {
             scoreHome = data.scoreHome > data.scoreAway ? 1
@@ -312,6 +318,7 @@ export default {
         });
 
         msg.ack();
+        if(data.externalLog) await env.R2.delete('pending/'+data.matchId+'.json').catch(console.error);
 
         // Platformへの試合結果送信（UF Game Data Contract v1）。
         // ここで例外が起きても上のD1/R2永続化・ackは既に完了済みのため一切ロールバックしない。

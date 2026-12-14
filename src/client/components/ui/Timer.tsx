@@ -8,6 +8,8 @@ import React, { useState, useEffect, useRef } from 'react';
 interface TimerProps {
   turnStartedAt: number | null;
   durationMs?: number;
+  bankMs?: number;
+  autoSubmit?: boolean;
   onTimeout: () => void;
   isMobile: boolean;
   /** 現在のターン情報表示（例: "45+2"） */
@@ -20,7 +22,7 @@ const DEFAULT_DURATION = 60_000; // 1分
 
 export default function Timer({
   turnStartedAt,
-  durationMs = DEFAULT_DURATION,
+  durationMs = DEFAULT_DURATION, bankMs, autoSubmit,
   onTimeout,
   isMobile,
   turnLabel,
@@ -33,28 +35,28 @@ export default function Timer({
 
   useEffect(() => {
     if (!turnStartedAt) {
-      setRemaining(durationMs);
+      if(bankMs===undefined)setRemaining(durationMs);
       return;
     }
 
     let timeoutFired = false;
 
     const tick = () => {
-      const elapsed = Date.now() - turnStartedAt;
+      const elapsed = Math.max(0,Date.now() - turnStartedAt);
       const left = Math.max(0, durationMs - elapsed);
       setRemaining(left);
 
-      if (left <= 0 && !timeoutFired) {
+      if (left <= (autoSubmit && durationMs>1000 ? 650 : 0) && !timeoutFired) {
         timeoutFired = true;
         clearInterval(interval);
-        onTimeoutRef.current();
+        if(bankMs!==0)onTimeoutRef.current();
       }
     };
 
+    const interval = setInterval(tick, 100);
     tick();
-    const interval = setInterval(tick, 200);
     return () => clearInterval(interval);
-  }, [turnStartedAt, durationMs]);
+  }, [turnStartedAt, durationMs, autoSubmit, bankMs]);
 
   // §2-6 振動フィードバック（残り10秒 — 閾値をまたいだ瞬間に1回だけ発火）
   const vibrationFiredRef = useRef(false);
@@ -70,6 +72,7 @@ export default function Timer({
   const totalSeconds = Math.ceil(remaining / 1000);
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
+  const bank = Math.ceil(Math.max(0,(bankMs??0)-durationMs+remaining)/1000);
   const progress = remaining / durationMs;
   const isWarning = remaining <= 15_000;
   const isUrgent = remaining <= 10_000;
@@ -79,12 +82,13 @@ export default function Timer({
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      {bankMs!==undefined && <small style={{color:'#dac79b',fontVariantNumeric:'tabular-nums'}}>{bankMs===0?'BYO':Math.floor(bank/60)+':'+String(bank%60).padStart(2,'0')}</small>}
       <style>{`
         @keyframes fcms-timer-pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
       `}</style>
       <div
         style={{
-          width: isMobile ? 48 : 64,
+          width: isMobile && bankMs!==undefined ? 0 : isMobile ? 48 : 64,
           height: 6,
           background: 'rgba(255,255,255,0.15)',
           borderRadius: 3,

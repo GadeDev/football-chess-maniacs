@@ -117,6 +117,22 @@ function applyOrders(pieces: PieceData[], orders: Map<string, OrderData>): Piece
 }
 
 function gameReducer(state: GameState, action: GameAction): GameState {
+  if(action.type==='UNDO_LAST_ORDER' && state.previousPlan)
+    return {...state.previousPlan,selectedPieceId:null,actionMode:null};
+  if(action.type==='CLEAR_ORDERS'){
+    while(state.previousPlan)state=state.previousPlan;
+  }
+  const next=reduceGame(state,action);
+  if(next.turn!==state.turn || next.orders.size===0 || action.type==='SET_BOARD')
+    return {...next,previousPlan:undefined,passes:undefined};
+  if(['PASS_BALL','THROUGH_PASS','ADD_ORDER'].includes(action.type)){
+    return {...next, previousPlan:state, passes:action.type==='PASS_BALL' ?
+      [...(state.passes??[]),next.orders.get(action.fromPieceId)!] : state.passes};
+  }
+  return next;
+}
+
+function reduceGame(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'SELECT_PIECE':
       return { ...state, selectedPieceId: action.pieceId, actionMode: null };

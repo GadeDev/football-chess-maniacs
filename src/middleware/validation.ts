@@ -71,7 +71,7 @@ export type ValidationViolationCode =
   | 'INVALID_BENCH_PIECE'
   | 'FIELD_COST_EXCEEDED';
 
-const VALID_ACTIONS = new Set(['move', 'pass', 'shoot', 'dribble', 'substitute', 'skill']);
+const VALID_ACTIONS = new Set(['move', 'pass', 'shoot', 'dribble', 'throughPass', 'substitute', 'skill']);
 const MAX_ORDERS = 11;
 const BOARD_MAX_COL = 21;
 const BOARD_MAX_ROW = 33;
@@ -99,6 +99,7 @@ export function validateTurnInput(
   pieces: PieceInfo[],
   playerTeam: 'home' | 'away',
   remainingSubs: number,
+  route = false,
 ): ValidationResult {
   const violations: ValidationResult['violations'] = [];
 
@@ -126,7 +127,7 @@ export function validateTurnInput(
 
   // ── #5: ordersの件数が11以下か（超過分切り捨て） ──
   let orders = input.orders;
-  if (orders.length > MAX_ORDERS) {
+  if (!route && orders.length > MAX_ORDERS) {
     orders = orders.slice(0, MAX_ORDERS);
   }
 
@@ -137,6 +138,7 @@ export function validateTurnInput(
   let pendingSubCost = 0;
   let subCount = 0;
 
+  let carrier = myPieces.find(p=>p.hasBall)?.id;
   for (const order of orders) {
     // ── #6: piece_idが自チームのフィールドコマか ──
     const piece = myPieceMap.get(order.piece_id);
@@ -146,11 +148,13 @@ export function validateTurnInput(
     }
 
     // ── #7: 同一piece_idが重複していないか ──
-    if (seenPieceIds.has(order.piece_id)) {
+    const routePass=route && order.action==='pass' && order.piece_id===carrier &&
+      !!order.target_piece && order.target_piece!==carrier && myPieceMap.has(order.target_piece);
+    if (!routePass && seenPieceIds.has(order.piece_id)) {
       violations.push({ order, rule: 7, code: 'DUPLICATE_PIECE_ID', params: { pieceId: order.piece_id } });
       continue;
     }
-    seenPieceIds.add(order.piece_id);
+    if(!routePass)seenPieceIds.add(order.piece_id);
 
     // ── #8: actionが許可された値か ──
     if (!VALID_ACTIONS.has(order.action)) {
@@ -183,7 +187,7 @@ export function validateTurnInput(
     }
 
     // ── #14: ボール保持コマ以外がpass/shoot/dribbleしていないか ──
-    if (['pass', 'shoot', 'dribble'].includes(order.action) && !piece.hasBall) {
+    if (['pass', 'shoot', 'throughPass', 'dribble'].includes(order.action) && piece.id !== carrier) {
       violations.push({ order, rule: 14, code: 'NON_BALL_HOLDER_ACTION', params: { action: order.action, pieceId: order.piece_id } });
       continue;
     }
@@ -219,6 +223,8 @@ export function validateTurnInput(
       }
     }
 
+    if(order.action==='pass') carrier = myPieceMap.get(order.target_piece ?? '')?.id;
+    if(order.action==='throughPass' || order.action==='shoot') carrier=undefined;
     validOrders.push(order);
   }
 
