@@ -156,3 +156,8 @@ nav button,nav button:hover,nav button:focus-visible{font-size:18px;color:#ffe6b
  #app #auto{grid-row:2}
  #app #camBtns{flex-wrap:wrap}
 }
+#entries p{border-bottom:1px solid #ab91534d;padding:12px 0;white-space:pre-line}
+#entries button{margin-right:12px;color:#ebcd91}
+#review{padding:6px 0}
+#review button{padding:7px 9px}
+#cloud{line-height:2.5}

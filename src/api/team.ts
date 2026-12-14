@@ -160,6 +160,39 @@ async function getSaveSlotAccess(env: Env['Bindings'], userToken: string | null)
   };
 }
 
+// Club kickoffs are independent of roster purchases and team composition.
+export function validHalf(value: unknown): boolean {
+  return Array.isArray(value) && value.length === 11 &&
+    value.every(p => p && Number.isInteger(p.col) && p.col >= 0 && p.col < 22 &&
+      Number.isInteger(p.row) && p.row >= 0 && p.row < 17) &&
+    new Set(value.map(p => p.row * 22 + p.col)).size === 11;
+}
+
+team.get('/club/slots', async c => {
+  const access = await getSaveSlotAccess(c.env, getBearerToken(c.req.header('Authorization')));
+  return c.json({ slots: access.isPremium ? 20 : 2 });
+});
+
+team.on(['GET','PUT'], '/club/slots/:slot', async c => {
+  const slot = Number(c.req.param('slot'));
+  if (!Number.isInteger(slot) || slot < 1 || slot > 20) return c.json({error:'slot'},400);
+  if (slot > 2) {
+    const access = await getSaveSlotAccess(c.env, getBearerToken(c.req.header('Authorization')));
+    if (!access.isPremium) return c.json({error:'premium'},403);
+  }
+  const key = 'club:v1:' + encodeURIComponent(c.get('userId')) + ':' + slot;
+  c.header('Cache-Control','private, no-store');
+  if (c.req.method === 'GET') return c.json({ formation: await c.env.KV.get(key,'json') });
+  const raw = await c.req.text();
+  if (raw.length > 2048) return c.json({error:'size'},413);
+  const data = await Promise.resolve().then(() => JSON.parse(raw)).catch(() => null);
+  if (!data || typeof data.name !== 'string' || !data.name.trim() || data.name.length > 28 ||
+      !validHalf(data.home) || !validHalf(data.away)) return c.json({error:'formation'},400);
+  const clean = (half: {col:number,row:number}[]) => half.map(({col,row}) => ({col,row}));
+  await c.env.KV.put(key, JSON.stringify({name:data.name.trim(),home:clean(data.home),away:clean(data.away)}));
+  return c.json({ok:true});
+});
+
 // ── チーム一覧取得 ──
 team.get('/', async (c) => {
   const userId = c.get('userId');

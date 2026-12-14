@@ -2460,9 +2460,14 @@ async function onConfirm(){
   S.lastReplay = { startPieces, startFreeHex, result, pk };
   S.replayDirty = false;
   if(goalTeam && S.turn<S.totalTurns && S.turn!==S.half1Turns) S.board = freshBoard(opp(goalTeam));
-  if(S.turn===1) records=[];
+  if(S.turn===1) {
+    records=[];
+    archiveId=Date.now();
+  }
+  const frame={...S.lastReplay,scoreH:S.scoreH,scoreA:S.scoreA};
+  writeFrame(archiveId,S.turn,frame).catch(()=>{$('mgrInfo').textContent='映像を保存できませんでした。'});
   records.push($('clockText').textContent+'　'+S.scoreH+' − '+S.scoreA+'　'+result.summary+'　'+($('log').innerText||''));
-  try{localStorage.fcmsClubHistory=JSON.stringify(records)}catch{}
+  try{localStorage.fcmsClubHistory=JSON.stringify({id:archiveId,records})}catch{}
   const finishedTurn = S.turn;
   S.turn++;
   if(finishedTurn === S.totalTurns){
@@ -2574,7 +2579,8 @@ const gradients='<defs><radialGradient id="cream" cx=".32" cy=".25" r=".82"><sto
 function show(id){for(const k of ['home','editor','rivals','app','records'])$(k).hidden=k!==id;scrollTo(0,0)}
 const standardShape=()=>TEMPLATE.map(({col,row})=>({col,row}));
 let shapes={home:standardShape(),away:standardShape()},draft=shapes.home,pick=7,steps=[],book=new Map(),records=[];
-try{book=new Map(JSON.parse(localStorage.fcmsClubFormations||'[]'));records=JSON.parse(localStorage.fcmsClubHistory||'[]')}catch{}
+let archiveId=null;
+try{book=new Map(JSON.parse(localStorage.fcmsClubFormations||'[]'));const h=JSON.parse(localStorage.fcmsClubHistory||'[]');records=Array.isArray(h)?h:h.records||[];archiveId=h.id||null}catch{}
 function syncShape(){shapes[$('kick').value]=draft}
 $('kick').onchange=()=>{draft=shapes[$('kick').value];steps=[];drawDraft()};
 function editShape(){show('editor');drawDraft()}
@@ -2615,7 +2621,7 @@ let chosen='central';
 });
 $('start').onclick=()=>{syncShape();activeShape=structuredClone(shapes);$('mgrSel').value=$('opponent').value;show('app');initMatch()};
 function backHome(){if(confirm('対局を終了してタイトルへ戻りますか？'))location.reload()}
-function historyView(){show('records');$('entries').textContent=records.length?'':'まだ確定したターンはありません。';for(const line of records){const p=document.createElement('p');p.textContent=line;$('entries').append(p)}}
+
 
 document.querySelector('[data-handler="0"]').onclick=()=>{show('rivals')};
 document.querySelector('[data-handler="1"]').onclick=()=>{editShape()};
@@ -2708,3 +2714,120 @@ function halfTime(ko){
    finish.onclick=()=>close(true);$('keepHalf').onclick=()=>close(false);update();
  });
 }
+
+// One local scorebook. Store complete results so replays never reroll a check.
+let archiveDb;
+function openArchive(){
+  if(!archiveDb) archiveDb=new Promise((resolve,reject)=>{
+    const req=indexedDB.open('fcms-scorebook',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('turns');
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+  return archiveDb;
+}
+async function writeFrame(id,turn,frame){
+  const db=await openArchive();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('turns','readwrite'),store=tx.objectStore('turns');
+    if(turn===1)store.clear();
+    store.put({id,frame},turn);
+    tx.oncomplete=resolve;
+    tx.onabort=()=>reject(tx.error);
+  });
+}
+async function readFrame(turn){
+  const db=await openArchive();
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction('turns').objectStore('turns').get(turn);
+    req.onsuccess=()=>resolve(req.result?.id===archiveId?req.result.frame:null);
+    req.onerror=()=>reject(req.error);
+  });
+}
+let reviewing=false,reviewTurn=1;
+function historyView(){
+  show('records');
+  $('entries').textContent=records.length?'':'まだ確定したターンはありません。';
+  records.forEach((line,index)=>{
+    const p=document.createElement('p');
+    p.textContent=line;
+    if(archiveId){
+      const button=document.createElement('button');
+      button.textContent='▶ '+(index+1)+'手目';
+      button.onclick=()=>reviewFrame(index+1,button);
+      p.prepend(button);
+    }
+    $('entries').append(p);
+  });
+}
+async function reviewFrame(turn,button){
+  if(reviewing||turn<1||turn>records.length)return;
+  reviewing=true;
+  const buttons=['reviewBack','reviewPrev','reviewNext','reviewAgain'];
+  buttons.forEach(id=>$(id).disabled=true);
+  try{
+    const frame=await readFrame(turn);
+    if(!frame)throw Error('missing');
+    reviewTurn=turn;
+    const {startPieces,startFreeHex,result,pk,scoreH,scoreA}=frame;
+    watching=true;autoPlay=false;clockEnabled=false;
+    S={...newMatchState(),phase:'replay',board:result.board,turn,scoreH,scoreA};
+    show('app');$('result').style.display='none';$('review').hidden=false;$('replayBtn').hidden=true;
+    $('auto').hidden=true;$('mgrInfo').textContent='';
+    $('matchMode').textContent='棋譜再生　'+turn+' / '+records.length;
+    buildBoard();resetInput();camReset(false);renderChrome();
+    await playReplay(startPieces,startFreeHex,result,{pk});
+  }catch{
+    if(button)button.textContent='再生できません';
+    else $('matchMode').textContent='この手の映像を読み込めませんでした。';
+  }finally{
+    reviewing=false;
+    buttons.forEach(id=>$(id).disabled=false);
+    $('reviewPrev').disabled=reviewTurn===1;
+    $('reviewNext').disabled=reviewTurn===records.length;
+  }
+}
+$('inspect').onclick=historyView;
+$('reviewBack').onclick=()=>{$('review').hidden=true;$('replayBtn').hidden=false;historyView()};
+$('reviewPrev').onclick=()=>reviewFrame(reviewTurn-1);
+$('reviewNext').onclick=()=>reviewFrame(reviewTurn+1);
+$('reviewAgain').onclick=()=>reviewFrame(reviewTurn);
+
+async function clubSlot(path,formation){
+  const token=localStorage.getItem('fcms_token');
+  if(!token)throw Error('login');
+  const res=await fetch('/api/teams/club/slots'+path,{
+    method:formation?'PUT':'GET',cache:'no-store',redirect:'error',
+    headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:formation?JSON.stringify(formation):undefined
+  });
+  if(!res.ok)throw Error(String(res.status));
+  return res.json();
+}
+async function useSlot(save){
+  const path='/'+$('slot').value;
+  const name=$('fname').value.trim()||'Formation '+$('slot').value;
+  const copy=structuredClone(shapes);
+  if(save&&!confirm('会員枠 '+$('slot').value+' に「'+name+'」を保存します。既存の布陣は上書きされます。'))return;
+  $('upload').disabled=$('download').disabled=true;
+  const interval=$('editor').classList.contains('interval');
+  try{
+    const {formation}=await clubSlot(path,save?{name,...copy}:undefined);
+    if(save){$('notice').textContent='会員枠に保存しました。別端末への反映には少し時間がかかります。';return}
+    if(!formation){$('notice').textContent='空き枠です。';return}
+    if($('editor').hidden||interval!==$('editor').classList.contains('interval'))return;
+    shapes={home:formation.home,away:formation.away};
+    $('fname').value=formation.name;
+    $('kick').onchange();
+    $('notice').textContent='会員枠から読み込みました。';
+  }catch{$('notice').textContent='会員枠を利用できません。ログイン状態と通信をご確認ください。'}
+  finally{$('upload').disabled=$('download').disabled=false}
+}
+$('upload').onclick=()=>useSlot(true);
+$('download').onclick=()=>useSlot(false);
+try{
+  if(localStorage.getItem('fcms_token'))clubSlot('').then(({slots})=>{
+    for(let i=1;i<=slots;i++)$('slot').append(new Option('No. '+i,String(i)));
+    $('cloud').hidden=false;
+  }).catch(()=>{$('notice').textContent='会員枠の取得に失敗しました。'});
+}catch{}

@@ -279,6 +279,8 @@ const de: Dict = {
   'profile.match_history': 'Spielverlauf',
 
   // ----- ランキング画面(ranking.*) -----
+  'ranking.points': 'Pkt.',
+  'ranking.scoring': 'Sieg +10　Remis −1　Niederlage −3',
   'ranking.tab_overall': 'Gesamt',
   'ranking.tab_weekly': 'Diese Woche',
   'ranking.tab_friends': 'Freunde',

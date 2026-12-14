@@ -280,6 +280,8 @@ const zhCN: Dict = {
   'profile.match_history': '对战历史',
 
   // ----- ランキング画面(ranking.*) -----
+  'ranking.points': '积分',
+  'ranking.scoring': '胜 +10　平 −1　负 −3',
   'ranking.tab_overall': '总榜',
   'ranking.tab_weekly': '本周',
   'ranking.tab_friends': '好友',
